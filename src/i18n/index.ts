@@ -16,5 +16,14 @@ export const languages: { code: LangCode; path: string; label: string; htmlLang:
 
 export const contents: Record<LangCode, Content> = { ja, en, zh, ko }
 
+export type PageKind = 'home' | 'reserve'
+
+/** その言語のトップページ・予約ページの URL（日本語は / と /reserve、英語は /en と /en/reserve） */
+export function pagePath(lang: LangCode, page: PageKind = 'home') {
+  const base = languages.find((l) => l.code === lang)!.path
+  if (page === 'home') return base
+  return `${base === '/' ? '' : base}/reserve`
+}
+
 /** サイトクリエイト（制作者）の URL */
 export const creatorUrl = 'https://sitecreate-web.com'

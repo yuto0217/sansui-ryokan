@@ -1,3 +1,5 @@
+import type { PlanId } from '../booking/rules'
+
 /** 1つの言語ぶんのサイトの文章。言語を足すときは、この形に合わせて ja.ts などと同じファイルを作る */
 export interface Content {
   meta: { title: string; description: string }
@@ -18,7 +20,12 @@ export interface Content {
   }
   onsen: { heading: string; lead: string; facts: { label: string; value: string }[] }
   cuisine: { heading: string; lead: string; items: { label: string; value: string }[] }
-  plans: { heading: string; note: string; perPerson: string; items: { name: string; desc: string; price: string }[] }
+  plans: {
+    heading: string
+    note: string
+    perPerson: string
+    items: { id: PlanId; name: string; desc: string; price: string }[]
+  }
   guide: { heading: string; items: { label: string; value: string }[] }
   access: { heading: string; address: string; routes: { label: string; value: string }[]; map: string }
   reserve: {
@@ -31,4 +38,53 @@ export interface Content {
     onlineNote: string
   }
   footer: { credit: string }
+  /** 予約ページ（/reserve など） */
+  booking: {
+    title: string
+    lead: string
+    demoNote: string
+    steps: [string, string, string]
+    plan: string
+    guests: string
+    /** {n} が人数に置き換わる */
+    guestsUnit: string
+    calendarHelp: string
+    pickCheckOut: string
+    legend: { available: string; few: string; full: string; closed: string }
+    prevMonth: string
+    nextMonth: string
+    checkIn: string
+    checkOut: string
+    /** {n} が泊数に置き換わる */
+    nights: string
+    maxNights: string
+    notSelected: string
+    total: string
+    /** {price}・{guests}・{nights} が置き換わる */
+    breakdown: string
+    toGuestInfo: string
+    back: string
+    toConfirm: string
+    submit: string
+    submitting: string
+    required: string
+    form: {
+      name: string
+      namePlaceholder: string
+      email: string
+      phone: string
+      arrival: string
+      arrivalUndecided: string
+      message: string
+      messagePlaceholder: string
+    }
+    confirmTitle: string
+    done: { title: string; number: string; note: string; backHome: string }
+    errors: {
+      loadFailed: string
+      full: string
+      invalid: string
+      generic: string
+    }
+  }
 }

@@ -1,16 +1,34 @@
 /**
- * Wrangler 設定（静的サイトだけの Worker。サーバー側の処理はない）
- * https://developers.cloudflare.com/workers/static-assets/
+ * Wrangler 設定
+ * https://developers.cloudflare.com/workers/wrangler/configuration/
  */
 {
 	"$schema": "node_modules/wrangler/config-schema.json",
 	"name": "sansui-ryokan",
+	"main": "worker/index.ts",
 	"compatibility_date": "2026-11-02",
 	"assets": {
-		// /en などの URL は index.html を返し、React Router に任せる
-		"not_found_handling": "single-page-application"
+		// /en・/reserve などの URL は index.html を返し、React Router に任せる
+		"not_found_handling": "single-page-application",
+		// /api/* だけは常に Worker で処理する（空室・予約・管理画面の API）
+		"run_worker_first": ["/api/*"]
 	},
 	"observability": {
 		"enabled": true
-	}
+	},
+	// 予約の保存先。database_id を書かなくても、初回のデプロイで Cloudflare が自動で作る
+	// （テーブルは worker/schema.ts が初回のアクセスで作る）
+	"d1_databases": [
+		{
+			"binding": "DB",
+			"database_name": "sansui-ryokan-db"
+		}
+	]
+	/**
+	 * シークレット（コードに書かない）
+	 *   ADMIN_PASSWORD: 管理画面（/admin）のパスワード。
+	 *     本番は Cloudflare のダッシュボード（Workers → sansui-ryokan → 設定 → 変数とシークレット）か
+	 *     `npx wrangler secret put ADMIN_PASSWORD`、ローカルは .dev.vars に書く
+	 * バインディングを変えたら `npm run cf-typegen` で worker-configuration.d.ts を再生成する
+	 */
 }
