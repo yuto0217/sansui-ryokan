@@ -16,6 +16,8 @@
   --color-gold: oklch(0.66 0.1 75);
   --color-border: oklch(0.88 0.015 85);
   --color-ring: var(--color-gold);
+  /* エラー・キャンセル・休館日の表示、カレンダーの日曜日 */
+  --color-danger: oklch(0.5 0.17 27);
   /* 濃い背景（温泉のセクション・フッター） */
   --color-ink: oklch(0.22 0.03 165);
   --color-ink-foreground: oklch(0.95 0.008 85);
