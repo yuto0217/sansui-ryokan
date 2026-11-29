@@ -1,0 +1,109 @@
+@import 'tailwindcss';
+
+@theme {
+  /* 見出しは明朝体、本文はゴシック体。中国語・韓国語は下の :lang() でその言語の書体に切り替える */
+  --font-serif: 'Noto Serif JP', 'Hiragino Mincho ProN', 'Yu Mincho', serif;
+  --font-sans: 'Noto Sans JP', 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', 'Meiryo', sans-serif;
+
+  /* 山翠（山の緑）を基調に、和紙のような生成り色と、落ち着いた金色の差し色。色は OKLCH で指定する */
+  --color-background: oklch(0.985 0.006 85);
+  --color-foreground: oklch(0.26 0.02 160);
+  --color-card: oklch(1 0 0);
+  --color-primary: oklch(0.38 0.06 165);
+  --color-primary-foreground: oklch(0.98 0.006 85);
+  --color-secondary: oklch(0.955 0.012 85);
+  --color-muted-foreground: oklch(0.47 0.02 160);
+  --color-gold: oklch(0.66 0.1 75);
+  --color-border: oklch(0.88 0.015 85);
+  --color-ring: var(--color-gold);
+  /* 濃い背景（温泉のセクション・フッター） */
+  --color-ink: oklch(0.22 0.03 165);
+  --color-ink-foreground: oklch(0.95 0.008 85);
+}
+
+@layer base {
+  *,
+  ::before,
+  ::after {
+    border-color: var(--color-border);
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-background font-sans text-foreground antialiased;
+    margin: 0;
+    letter-spacing: 0.03em;
+  }
+
+  :lang(zh) {
+    --font-serif: 'Noto Serif SC', 'Songti SC', 'SimSun', serif;
+    --font-sans: 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  }
+
+  :lang(ko) {
+    --font-serif: 'Noto Serif KR', 'AppleMyungjo', 'Batang', serif;
+    --font-sans: 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+  }
+
+  :lang(en) {
+    letter-spacing: 0.01em;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-ring);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+
+  ::selection {
+    background: var(--color-primary);
+    color: var(--color-primary-foreground);
+  }
+}
+
+@layer components {
+  /* 見出しの上の英字（ROOMS など） */
+  .kicker {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.3em;
+    color: var(--color-gold);
+  }
+
+  /* 日本語のときだけ、ヒーローの見出しを縦書きにする（広い画面） */
+  @media (min-width: 768px) {
+    .vertical-ja:lang(ja) {
+      writing-mode: vertical-rl;
+      text-orientation: mixed;
+    }
+  }
+}
+
+/* スクロールでふわっと表示 */
+.reveal {
+  opacity: 0;
+  transform: translateY(24px);
+  transition:
+    opacity 800ms ease,
+    transform 800ms ease;
+}
+
+.reveal-visible {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
