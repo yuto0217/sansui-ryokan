@@ -217,23 +217,23 @@ function PlanEditor({
         <fieldset>
           <legend className="text-sm font-bold">サイトへの表示</legend>
           <div className="mt-2 space-y-2 text-sm">
-            <label className="flex items-center gap-2">
+            <label className="flex min-h-11 cursor-pointer items-center gap-3 rounded-sm border px-3 py-2 has-checked:border-primary has-checked:bg-primary/5">
               <input
                 type="radio"
                 name="active"
                 checked={draft.active}
                 onChange={() => setDraft({ ...draft, active: true })}
-                className="size-4 accent-primary"
+                className="size-5 shrink-0 accent-primary"
               />
               表示する（予約できる）
             </label>
-            <label className="flex items-center gap-2">
+            <label className="flex min-h-11 cursor-pointer items-center gap-3 rounded-sm border px-3 py-2 has-checked:border-primary has-checked:bg-primary/5">
               <input
                 type="radio"
                 name="active"
                 checked={!draft.active}
                 onChange={() => setDraft({ ...draft, active: false })}
-                className="size-4 accent-primary"
+                className="size-5 shrink-0 accent-primary"
               />
               非表示（サイトに出さず、予約もできない）
             </label>
