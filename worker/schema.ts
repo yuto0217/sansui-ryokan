@@ -24,6 +24,39 @@ const statements = [
   )`,
   `CREATE INDEX IF NOT EXISTS idx_bookings_room_dates ON bookings (room_type, status, check_in, check_out)`,
   `CREATE TABLE IF NOT EXISTS closed_dates (date TEXT PRIMARY KEY)`,
+
+  // 宿泊プラン（宿の方が管理画面で変える）。削除はせず active = 0 で非表示にする（過去の予約が plan_id で参照するため）
+  `CREATE TABLE IF NOT EXISTS plans (
+    id TEXT PRIMARY KEY,
+    room_type TEXT NOT NULL,
+    price INTEGER NOT NULL,
+    name_ja TEXT NOT NULL, name_en TEXT, name_zh TEXT, name_ko TEXT,
+    desc_ja TEXT NOT NULL DEFAULT '', desc_en TEXT, desc_zh TEXT, desc_ko TEXT,
+    sort_order INTEGER NOT NULL DEFAULT 0,
+    active INTEGER NOT NULL DEFAULT 1,
+    updated_at TEXT
+  )`,
+  // 最初から入れておく3プラン（すでにあれば何もしない。宿の方が変えた内容は上書きしない）
+  `INSERT OR IGNORE INTO plans (id, room_type, price, name_ja, name_en, name_zh, name_ko, desc_ja, desc_en, desc_zh, desc_ko, sort_order) VALUES
+    ('standard', 'mountain', 18000, 'スタンダードプラン', 'Standard', '标准方案', '스탠다드 플랜',
+      '山側和室で、季節の会席料理を', 'Mountain-view room with seasonal kaiseki', '山景和室与时令会席料理', '산 전망 화실과 계절 가이세키 요리', 10),
+    ('anniversary', 'mountain', 24000, '記念日プラン', 'Anniversary', '纪念日方案', '기념일 플랜',
+      'ケーキと地酒のプレゼント付き', 'With a cake and local sake', '附赠蛋糕与当地清酒', '케이크와 지역 사케 선물 포함', 20),
+    ('onsen', 'onsen', 32000, '露天風呂付き客室プラン', 'Private open-air bath', '带露天温泉客房方案', '노천탕 딸린 객실 플랜',
+      'お部屋の露天風呂でゆったりと', 'Relax in your own outdoor bath', '在客房的露天温泉中放松', '객실 노천탕에서 여유롭게', 30)`,
+
+  // お知らせ（写真は R2 に保存し、image_key にそのキーを入れる）
+  `CREATE TABLE IF NOT EXISTS news (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    date TEXT NOT NULL,
+    title_ja TEXT NOT NULL, title_en TEXT, title_zh TEXT, title_ko TEXT,
+    body_ja TEXT NOT NULL, body_en TEXT, body_zh TEXT, body_ko TEXT,
+    image_key TEXT,
+    published INTEGER NOT NULL DEFAULT 1,
+    created_at TEXT NOT NULL DEFAULT (datetime('now')),
+    updated_at TEXT
+  )`,
+  `CREATE INDEX IF NOT EXISTS idx_news_published_date ON news (published, date)`,
 ]
 
 let ready: Promise<unknown> | null = null

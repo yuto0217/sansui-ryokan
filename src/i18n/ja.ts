@@ -13,6 +13,7 @@ export const ja: Content = {
   innName: '山翠の宿',
   nav: {
     about: '宿について',
+    news: 'お知らせ',
     rooms: 'お部屋',
     onsen: '温泉',
     cuisine: 'お料理',
@@ -46,20 +47,21 @@ export const ja: Content = {
     lead: 'すべてのお部屋から、山と渓流の景色をお楽しみいただけます。',
     sizeLabel: '広さ',
     capacityLabel: '定員',
+    priceFrom: '1名 {price}〜',
     items: [
       {
         name: '山側 和室',
         size: '10畳＋広縁',
         capacity: '2〜4名',
         features: ['窓から山並みを一望', 'Wi-Fi・エアコン完備'],
-        price: '1名 18,000円〜',
+        type: 'mountain',
       },
       {
         name: '露天風呂付き 和洋室',
         size: '和室8畳＋ツインベッド',
         capacity: '2〜3名',
         features: ['お部屋に専用の露天風呂', 'ベッドでゆったりお休みいただけます'],
-        price: '1名 32,000円〜',
+        type: 'onsen',
       },
     ],
   },
@@ -85,11 +87,7 @@ export const ja: Content = {
     heading: '宿泊プラン',
     note: '料金は見本です（1泊2食付き・2名1室利用時の1名あたり、税込）。',
     perPerson: '1名',
-    items: [
-      { id: 'standard', name: 'スタンダードプラン', desc: '山側和室で、季節の会席料理を', price: '18,000円〜' },
-      { id: 'anniversary', name: '記念日プラン', desc: 'ケーキと地酒のプレゼント付き', price: '24,000円〜' },
-      { id: 'onsen', name: '露天風呂付き客室プラン', desc: 'お部屋の露天風呂でゆったりと', price: '32,000円〜' },
-    ],
+    empty: '現在、ご案内できるプランはありません。',
   },
   guide: {
     heading: 'ご利用案内',
@@ -167,6 +165,15 @@ export const ja: Content = {
       invalid: '入力内容をご確認ください。',
       generic: '送信できませんでした。時間をおいて、もう一度お試しください。',
     },
+  },
+  news: {
+    heading: 'お知らせ',
+    more: 'お知らせ一覧へ',
+    empty: 'お知らせはまだありません。',
+    pageTitle: 'お知らせ',
+    pageLead: '宿からの最新のお知らせです。',
+    back: 'トップページへ戻る',
+    loadFailed: 'お知らせを読み込めませんでした。',
   },
   footer: { credit: '制作：サイトクリエイト（見本サイト）' },
 }

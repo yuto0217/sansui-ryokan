@@ -23,6 +23,13 @@
 			"binding": "DB",
 			"database_name": "sansui-ryokan-db"
 		}
+	],
+	// お知らせの写真の保存先（R2）。D1 と同じく、初回のデプロイで Cloudflare が自動で作る
+	"r2_buckets": [
+		{
+			"binding": "IMAGES",
+			"bucket_name": "sansui-ryokan-images"
+		}
 	]
 	/**
 	 * シークレット（コードに書かない）

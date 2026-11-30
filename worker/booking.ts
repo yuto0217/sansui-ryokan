@@ -8,17 +8,13 @@ import {
   bookableRange,
   diffDays,
   isDateString,
-  isPlanId,
+  isRoomType,
   maxNights,
   nightsOf,
-  plans,
   roomTypes,
   totalPrice,
-  type RoomType,
 } from '../src/booking/rules.ts'
 import { json, sameOrigin } from './http.ts'
-
-const isRoomType = (v: unknown): v is RoomType => typeof v === 'string' && v in roomTypes
 
 /** 日ごとの残り部屋数（予約できない日は closed: true） */
 export async function getAvailability(url: URL, env: Env) {
@@ -62,7 +58,7 @@ export async function getAvailability(url: URL, env: Env) {
 }
 
 interface BookingInput {
-  plan: keyof typeof plans
+  plan: string
   checkIn: string
   checkOut: string
   guests: number
@@ -88,14 +84,19 @@ function parseBooking(body: unknown): BookingInput | string {
   const checkIn = raw.checkIn
   const checkOut = raw.checkOut
   const guests = Number(raw.guests)
-  if (!isPlanId(plan) || !isDateString(checkIn) || !isDateString(checkOut)) return 'bad_request'
+  if (
+    typeof plan !== 'string' ||
+    !/^[a-z0-9-]{1,40}$/.test(plan) ||
+    !isDateString(checkIn) ||
+    !isDateString(checkOut)
+  ) {
+    return 'bad_request'
+  }
 
   const nights = diffDays(checkIn, checkOut)
   const { first, last } = bookableRange()
   if (nights < 1 || nights > maxNights || checkIn < first || checkIn > last) return 'invalid_dates'
-
-  const room = roomTypes[plans[plan].room]
-  if (!Number.isInteger(guests) || guests < room.minGuests || guests > room.maxGuests) return 'invalid_guests'
+  if (!Number.isInteger(guests)) return 'invalid_guests'
 
   const input: BookingInput = {
     plan,
@@ -130,10 +131,17 @@ export async function createBooking(request: Request, env: Env) {
   const parsed = parseBooking(await request.json().catch(() => null))
   if (typeof parsed === 'string') return json({ ok: false, error: parsed }, 400)
 
-  const { room, price } = {
-    room: plans[parsed.plan].room,
-    price: totalPrice(parsed.plan, parsed.guests, diffDays(parsed.checkIn, parsed.checkOut)),
+  // プランと料金は、宿の方が管理画面で決めた今の内容を使う（表示中のプランだけ予約できる）
+  const plan = await env.DB.prepare(`SELECT room_type, price FROM plans WHERE id = ?1 AND active = 1`)
+    .bind(parsed.plan)
+    .first<{ room_type: string; price: number }>()
+  if (!plan || !isRoomType(plan.room_type)) return json({ ok: false, error: 'invalid_plan' }, 400)
+  const room = plan.room_type
+  const rule = roomTypes[room]
+  if (parsed.guests < rule.minGuests || parsed.guests > rule.maxGuests) {
+    return json({ ok: false, error: 'invalid_guests' }, 400)
   }
+  const price = totalPrice(plan.price, parsed.guests, diffDays(parsed.checkIn, parsed.checkOut))
   const code = newCode()
 
   /*

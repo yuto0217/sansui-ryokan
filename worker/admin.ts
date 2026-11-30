@@ -6,8 +6,10 @@
  *   GET  /api/admin/bookings?from=&to=    … 期間内の予約（キャンセル済みも含む）と休館日
  *   POST /api/admin/bookings/:code/cancel … 予約をキャンセル扱いにする
  *   POST /api/admin/closed                … 休館日の設定・解除（{ date, closed }）
+ *   プラン・料金、お知らせ、写真の API は worker/content.ts
  */
 import { isDateString } from '../src/booking/rules.ts'
+import { handleContentAdmin } from './content.ts'
 import { json, sameOrigin } from './http.ts'
 
 const COOKIE = 'sansui_admin'
@@ -121,6 +123,10 @@ export async function handleAdmin(request: Request, env: Env, path: string) {
       .run()
     return json({ ok: true })
   }
+
+  // プラン・料金、お知らせ、写真（worker/content.ts）
+  const contentResponse = await handleContentAdmin(request, env, path)
+  if (contentResponse) return contentResponse
 
   return json({ ok: false, error: 'not_found' }, 404)
 }

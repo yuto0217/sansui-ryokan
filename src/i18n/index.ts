@@ -16,13 +16,17 @@ export const languages: { code: LangCode; path: string; label: string; htmlLang:
 
 export const contents: Record<LangCode, Content> = { ja, en, zh, ko }
 
-export type PageKind = 'home' | 'reserve'
+export type PageKind = 'home' | 'reserve' | 'news'
 
-/** その言語のトップページ・予約ページの URL（日本語は / と /reserve、英語は /en と /en/reserve） */
+/**
+ * その言語の各ページの URL
+ *   日本語：/・/reserve・/news
+ *   英語：/en・/en/reserve・/en/news（中国語・韓国語も同じ）
+ */
 export function pagePath(lang: LangCode, page: PageKind = 'home') {
   const base = languages.find((l) => l.code === lang)!.path
   if (page === 'home') return base
-  return `${base === '/' ? '' : base}/reserve`
+  return `${base === '/' ? '' : base}/${page}`
 }
 
 /** サイトクリエイト（制作者）の URL */
