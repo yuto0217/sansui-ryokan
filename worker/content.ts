@@ -9,6 +9,7 @@
  *   GET  /api/admin/plans · POST /api/admin/plans · POST /api/admin/plans/:id
  *   GET  /api/admin/news  · POST /api/admin/news  · POST /api/admin/news/:id · POST /api/admin/news/:id/delete
  *   POST /api/admin/images           … 写真のアップロード（本文はファイルそのもの）
+ * 写真は D1 の images テーブルに保存する
  */
 import { contentLangs, contentLimits, type Localized, type News, type Plan } from '../src/booking/content.ts'
 import { isDateString, isRoomType, todayJst } from '../src/booking/rules.ts'
@@ -89,11 +90,14 @@ export async function getNews(url: URL, env: Env) {
 
 export async function getImage(key: string, env: Env) {
   if (!/^news\/[a-f0-9-]{36}\.(webp|jpg|png)$/.test(key)) return new Response('Not found', { status: 404 })
-  const object = await env.IMAGES.get(key)
-  if (!object) return new Response('Not found', { status: 404 })
-  return new Response(object.body, {
+  const row = await env.DB.prepare(`SELECT content_type, data FROM images WHERE key = ?1`)
+    .bind(key)
+    .first<{ content_type: string; data: ArrayBuffer | number[] }>()
+  if (!row) return new Response('Not found', { status: 404 })
+  // D1 は BLOB を数値の配列で返すことがあるので、どちらの形でもバイト列にする
+  return new Response(new Uint8Array(row.data), {
     headers: {
-      'Content-Type': object.httpMetadata?.contentType ?? 'application/octet-stream',
+      'Content-Type': row.content_type,
       // 写真は差し替えるとキーが変わるので、長くキャッシュしてよい
       'Cache-Control': 'public, max-age=31536000, immutable',
       'X-Content-Type-Options': 'nosniff',
@@ -208,7 +212,7 @@ async function saveNews(request: Request, env: Env, id: number | null) {
     .bind(...values, id)
     .run()
   // 写真を差し替えた・外したときは、前の写真を消す
-  if (old.image_key && old.image_key !== imageKey) await env.IMAGES.delete(old.image_key)
+  if (old.image_key && old.image_key !== imageKey) await deleteImage(env, old.image_key)
   return json({ ok: true, id })
 }
 
@@ -218,8 +222,12 @@ async function deleteNews(env: Env, id: number) {
     .first<{ image_key: string | null }>()
   if (!old) return json({ ok: false, error: 'not_found' }, 404)
   await env.DB.prepare(`DELETE FROM news WHERE id = ?1`).bind(id).run()
-  if (old.image_key) await env.IMAGES.delete(old.image_key)
+  if (old.image_key) await deleteImage(env, old.image_key)
   return json({ ok: true })
+}
+
+function deleteImage(env: Env, key: string) {
+  return env.DB.prepare(`DELETE FROM images WHERE key = ?1`).bind(key).run()
 }
 
 /** 中身の先頭のバイトで画像の種類を確かめる（拡張子や申告された種類は信用しない） */
@@ -241,6 +249,8 @@ async function uploadImage(request: Request, env: Env) {
   if (!kind) return json({ ok: false, error: 'not_image' }, 400)
 
   const key = `news/${crypto.randomUUID()}.${kind.ext}`
-  await env.IMAGES.put(key, bytes, { httpMetadata: { contentType: kind.type } })
+  await env.DB.prepare(`INSERT INTO images (key, content_type, data) VALUES (?1, ?2, ?3)`)
+    .bind(key, kind.type, bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength))
+    .run()
   return json({ ok: true, key, url: imageUrl(key) })
 }

@@ -37,7 +37,8 @@
 ### データの保存
 
 - お知らせの文章：D1 の `news` テーブル
-- 写真：Cloudflare R2（画像の保存場所）のバケット `sansui-ryokan-images`。D1 と同じく、初回のデプロイで自動作成する
+- 写真：D1 の `images` テーブル（1件 1.5MB まで。ブラウザで縮小してから送るので十分）
+  - 最初は R2 に保存していたが、R2 はアカウントで有効にする手続き（支払い方法の登録）が要り、本番の公開が失敗したため D1 に変えた
 - 写真の表示：`/api/images/<キー>` から配信する（ブラウザで長くキャッシュする）
 
 ---
@@ -88,6 +89,8 @@
 ## 4. データベース（`worker/schema.ts` に追記）
 
 ```sql
+CREATE TABLE images (key TEXT PRIMARY KEY, content_type TEXT NOT NULL, data BLOB NOT NULL, created_at TEXT);
+
 CREATE TABLE plans (
   id TEXT PRIMARY KEY,            -- 例：standard（今までの予約の plan_id と同じ）
   room_type TEXT NOT NULL,        -- mountain / onsen
@@ -104,7 +107,7 @@ CREATE TABLE news (
   date TEXT NOT NULL,             -- 表示する日付（YYYY-MM-DD）
   title_ja TEXT NOT NULL, title_en TEXT, title_zh TEXT, title_ko TEXT,
   body_ja TEXT NOT NULL, body_en TEXT, body_zh TEXT, body_ko TEXT,
-  image_key TEXT,                 -- R2 のキー（写真がなければ空）
+  image_key TEXT,                 -- images テーブルのキー（写真がなければ空）
   published INTEGER NOT NULL DEFAULT 1,
   created_at TEXT NOT NULL DEFAULT (datetime('now')),
   updated_at TEXT
@@ -118,16 +121,16 @@ CREATE TABLE news (
 3. プランを D1 から読むように、トップページ・予約ページ・サーバーの金額計算を変える
 4. お知らせの表示（トップページの欄・一覧ページ、4言語）を作る
 5. 管理画面にタブを付け、「お知らせ」「プラン・料金」の編集画面を作る
-6. 確認：ローカル（workerd・D1・R2）で、作成・写真の追加・編集・削除・料金の変更が、画面と予約の金額に反映されることを確かめる。スマホと PC の表示も確かめる
+6. 確認：ローカル（workerd・D1）で、作成・写真の追加・編集・削除・料金の変更が、画面と予約の金額に反映されることを確かめる。スマホと PC の表示も確かめる
 7. ブランチでプルリクエストを作り、確認してもらってからマージする
 
 ## 6. 進み具合
 
-- [x] 1〜6 まで実装し、ローカル（workerd・D1・R2）で確認した
+- [x] 1〜6 まで実装し、ローカル（workerd・D1）で確認した
   - プラン：料金の変更がトップページ・予約の金額に反映される／追加・非表示ができる／非表示のプランは予約できない／ログインしないと変更できない
   - お知らせ：写真つきで作成できる（画面から写真を選んで保存）／下書きと先の日付のものは出ない／削除すると写真も消える／画像以外のファイルは受け付けない
   - 表示：トップページのお知らせ欄、お知らせ一覧（外国語が空欄なら日本語）、PC とスマホ
-- [ ] 7. プルリクエストの確認・マージ
+- [x] 7. マージ（#2）。写真の保存先を R2 から D1 に変えて公開し直した（#4）
 
 ## 7. 今回はやらないこと
 
@@ -135,4 +138,4 @@ CREATE TABLE news (
 - 1件のお知らせに複数の写真を付けること
 - 曜日や季節による料金の違い（今は「1名1泊いくら」の1種類だけ）
 - 部屋数・定員の変更（`src/booking/rules.ts` のまま）
-- 使われなかった写真の掃除（写真を選んだあと「やめる」を押すと、その写真は R2 に残る。量は少ないので、必要になったら一括で消す仕組みを足す）
+- 使われなかった写真の掃除（写真を選んだあと「やめる」を押すと、その写真はデータベースに残る。量は少ないので、必要になったら一括で消す仕組みを足す）

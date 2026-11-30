@@ -16,19 +16,13 @@
 	"observability": {
 		"enabled": true
 	},
-	// 予約の保存先。database_id を書かなくても、初回のデプロイで Cloudflare が自動で作る
+	// 予約・プラン・お知らせ・お知らせの写真の保存先。database_id を書かなくても、初回のデプロイで Cloudflare が自動で作る
 	// （テーブルは worker/schema.ts が初回のアクセスで作る）
+	// 写真も D1 に入れている。R2 はアカウントで有効にする手続き（支払い方法の登録）が要るため使っていない
 	"d1_databases": [
 		{
 			"binding": "DB",
 			"database_name": "sansui-ryokan-db"
-		}
-	],
-	// お知らせの写真の保存先（R2）。D1 と同じく、初回のデプロイで Cloudflare が自動で作る
-	"r2_buckets": [
-		{
-			"binding": "IMAGES",
-			"bucket_name": "sansui-ryokan-images"
 		}
 	]
 	/**

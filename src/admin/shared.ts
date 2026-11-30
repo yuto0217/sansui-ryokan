@@ -35,7 +35,9 @@ export async function resizeImage(file: File, max = 1600): Promise<Blob> {
 }
 
 export async function uploadImage(file: File) {
-  const blob = await resizeImage(file)
+  let blob = await resizeImage(file)
+  // まだ大きすぎるとき（細かい模様の写真など）は、もう一段小さくする
+  if (blob.size > contentLimits.image) blob = await resizeImage(file, 1200)
   if (blob.size > contentLimits.image) throw new Error('too_large')
   const { data } = await api<{ key: string; url: string }>('images', {
     method: 'POST',

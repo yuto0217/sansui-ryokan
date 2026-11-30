@@ -45,7 +45,7 @@ const statements = [
     ('onsen', 'onsen', 32000, '露天風呂付き客室プラン', 'Private open-air bath', '带露天温泉客房方案', '노천탕 딸린 객실 플랜',
       'お部屋の露天風呂でゆったりと', 'Relax in your own outdoor bath', '在客房的露天温泉中放松', '객실 노천탕에서 여유롭게', 30)`,
 
-  // お知らせ（写真は R2 に保存し、image_key にそのキーを入れる）
+  // お知らせ（写真は下の images テーブルに保存し、image_key にそのキーを入れる）
   `CREATE TABLE IF NOT EXISTS news (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     date TEXT NOT NULL,
@@ -57,6 +57,14 @@ const statements = [
     updated_at TEXT
   )`,
   `CREATE INDEX IF NOT EXISTS idx_news_published_date ON news (published, date)`,
+
+  // お知らせの写真（ブラウザで縮小した WebP など。D1 の1件あたりの上限は 2MB なので、1.5MB までにしている）
+  `CREATE TABLE IF NOT EXISTS images (
+    key TEXT PRIMARY KEY,
+    content_type TEXT NOT NULL,
+    data BLOB NOT NULL,
+    created_at TEXT NOT NULL DEFAULT (datetime('now'))
+  )`,
 ]
 
 let ready: Promise<unknown> | null = null

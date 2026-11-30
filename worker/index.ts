@@ -11,13 +11,11 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url)
     try {
-      // 写真はデータベースを使わないので、先に返す
+      await ensureSchema(env.DB)
+
       if (url.pathname.startsWith('/api/images/') && request.method === 'GET') {
         return await getImage(url.pathname.slice('/api/images/'.length), env)
       }
-
-      await ensureSchema(env.DB)
-
       if (url.pathname === '/api/availability' && request.method === 'GET') return await getAvailability(url, env)
       if (url.pathname === '/api/bookings' && request.method === 'POST') return await createBooking(request, env)
       if (url.pathname === '/api/plans' && request.method === 'GET') return await getPlans(env)
