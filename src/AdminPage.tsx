@@ -42,6 +42,7 @@ interface AdminBooking {
 
 const roomLabel: Record<RoomType, string> = { mountain: '山側 和室', onsen: '露天風呂付き' }
 const roomShort: Record<RoomType, string> = { mountain: '山側', onsen: '露天' }
+const roomInitial: Record<RoomType, string> = { mountain: '山', onsen: '露' }
 const langLabel: Record<string, string> = { ja: '日本語', en: '英語', zh: '中国語', ko: '韓国語' }
 
 export function AdminPage() {
@@ -68,7 +69,7 @@ export function AdminPage() {
             <button
               type="button"
               onClick={() => void api('logout', { method: 'POST' }).then(() => setState('login'))}
-              className="rounded-sm border border-ink-foreground/40 px-3 py-1.5 text-xs hover:bg-ink-foreground/10"
+              className="inline-flex h-10 items-center rounded-sm border border-ink-foreground/40 px-4 text-sm hover:bg-ink-foreground/10"
             >
               ログアウト
             </button>
@@ -251,7 +252,8 @@ function Dashboard({ onUnauthorized }: { onUnauthorized: () => void }) {
           </button>
         </div>
         <p className="mt-2 text-center text-xs text-muted-foreground">
-          各日の数字は「その夜に使われている部屋数／部屋数」です。日付を押すと、その日の予約が下に出ます。
+          各日の数字は「その夜に使われている部屋数／部屋数」です（山＝山側
+          和室、露＝露天風呂付き）。日付を押すと、その日の予約が下に出ます。
         </p>
         <div className="mt-4 grid grid-cols-7 gap-1 text-xs">
           {weekdays.map((w) => (
@@ -271,7 +273,7 @@ function Dashboard({ onUnauthorized }: { onUnauthorized: () => void }) {
                 type="button"
                 onClick={() => setSelected(date)}
                 aria-pressed={isSelected}
-                className={`min-h-16 rounded-sm border p-1 text-left align-top transition md:min-h-20 md:p-1.5 ${
+                className={`min-h-16 rounded-sm border px-1 py-1 text-left align-top transition sm:p-1 md:min-h-20 md:p-1.5 ${
                   isSelected ? 'border-primary ring-2 ring-primary/30' : 'hover:border-primary/60'
                 } ${isClosed ? 'bg-secondary' : 'bg-card'} ${date === today ? 'font-bold' : ''}`}
               >
@@ -285,9 +287,12 @@ function Dashboard({ onUnauthorized }: { onUnauthorized: () => void }) {
                     return (
                       <span
                         key={room}
-                        className={`mt-0.5 block truncate text-[10px] leading-tight ${full ? 'font-bold text-danger' : used > 0 ? 'text-primary' : 'text-muted-foreground'}`}
+                        className={`mt-0.5 block text-[10px] leading-tight whitespace-nowrap ${full ? 'font-bold text-danger' : used > 0 ? 'font-bold text-primary' : 'text-muted-foreground'}`}
                       >
-                        {roomShort[room]} {used}/{roomTypes[room].inventory}
+                        {/* スマホはマスが狭いので「山2/6」のように1文字で書く */}
+                        <span className="sm:hidden">{roomInitial[room]}</span>
+                        <span className="hidden sm:inline">{roomShort[room]} </span>
+                        {used}/{roomTypes[room].inventory}
                       </span>
                     )
                   })

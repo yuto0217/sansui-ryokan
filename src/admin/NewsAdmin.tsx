@@ -277,7 +277,7 @@ function NewsEditor({
               <button
                 type="button"
                 onClick={() => setDraft({ ...draft, imageKey: null, imageUrl: null })}
-                className="text-left text-sm text-danger underline underline-offset-2"
+                className="min-h-11 text-left text-sm text-danger underline underline-offset-2"
               >
                 写真を外す
               </button>
@@ -293,24 +293,24 @@ function NewsEditor({
 
       <fieldset>
         <legend className="text-sm font-bold">公開</legend>
-        <div className="mt-2 flex flex-wrap gap-4 text-sm">
-          <label className="flex items-center gap-2">
+        <div className="mt-2 flex flex-col gap-2 text-sm sm:flex-row">
+          <label className="flex min-h-11 cursor-pointer items-center gap-3 rounded-sm border px-3 py-2 has-checked:border-primary has-checked:bg-primary/5">
             <input
               type="radio"
               name="published"
               checked={draft.published}
               onChange={() => setDraft({ ...draft, published: true })}
-              className="size-4 accent-primary"
+              className="size-5 shrink-0 accent-primary"
             />
             公開する（サイトに表示）
           </label>
-          <label className="flex items-center gap-2">
+          <label className="flex min-h-11 cursor-pointer items-center gap-3 rounded-sm border px-3 py-2 has-checked:border-primary has-checked:bg-primary/5">
             <input
               type="radio"
               name="published"
               checked={!draft.published}
               onChange={() => setDraft({ ...draft, published: false })}
-              className="size-4 accent-primary"
+              className="size-5 shrink-0 accent-primary"
             />
             下書き（サイトには出さない）
           </label>
