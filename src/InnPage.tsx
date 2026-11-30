@@ -3,18 +3,32 @@ import bathImg from './assets/photos/bath.webp'
 import heroImg from './assets/photos/hero.webp'
 import mealImg from './assets/photos/meal.webp'
 import roomImg from './assets/photos/room.webp'
+import { fill, formatYen } from './booking/client'
+import { pick } from './booking/content'
+import type { RoomType } from './booking/rules'
+import { usePlans } from './booking/useContent'
 import { SiteFrame } from './components/SiteFrame'
 import { Heading, Icon, Reveal } from './components/ui'
-import { contents, pagePath, type LangCode } from './i18n'
+import { contents, languages, pagePath, type LangCode } from './i18n'
+import { NewsSection } from './NewsPage'
 
 /**
  * 宿のトップページ（1ページ）。文章は src/i18n/ の各言語のファイルから読む。
+ * 宿泊プラン・料金・お知らせは、宿の方が管理画面で更新した内容を API から読む。
  * 写真は AI で生成した架空の宿のイメージ。
  */
 export function InnPage({ lang }: { lang: LangCode }) {
   const t = contents[lang]
+  const locale = languages.find((l) => l.code === lang)!.htmlLang
   const reserve = pagePath(lang, 'reserve')
   const roomPhotos = [roomImg, bathImg]
+  const plans = usePlans()
+
+  /** その部屋のプランの一番安い料金（プランがなければ null） */
+  const lowestPrice = (room: RoomType) => {
+    const prices = (plans.data ?? []).filter((p) => p.room === room).map((p) => p.price)
+    return prices.length ? Math.min(...prices) : null
+  }
 
   return (
     <SiteFrame lang={lang} page="home" title={t.meta.title} description={t.meta.description}>
@@ -76,6 +90,9 @@ export function InnPage({ lang }: { lang: LangCode }) {
         </Reveal>
       </section>
 
+      {/* お知らせ（宿の方が管理画面で更新。1件もなければ出さない） */}
+      <NewsSection lang={lang} />
+
       {/* お部屋 */}
       <section id="rooms" className="scroll-mt-20 bg-secondary px-5 py-20 md:py-28">
         <div className="mx-auto max-w-6xl">
@@ -110,7 +127,11 @@ export function InnPage({ lang }: { lang: LangCode }) {
                         </li>
                       ))}
                     </ul>
-                    <p className="mt-6 border-t pt-5 font-serif text-lg text-primary">{room.price}</p>
+                    {lowestPrice(room.type) !== null && (
+                      <p className="mt-6 border-t pt-5 font-serif text-lg text-primary">
+                        {fill(t.rooms.priceFrom, { price: formatYen(lowestPrice(room.type)!, locale) })}
+                      </p>
+                    )}
                   </div>
                 </article>
               </Reveal>
@@ -177,21 +198,22 @@ export function InnPage({ lang }: { lang: LangCode }) {
           <Reveal>
             <Heading kicker="PLANS" title={t.plans.heading} />
           </Reveal>
+          {(plans.error || plans.data?.length === 0) && (
+            <p className="mt-12 text-center text-sm text-muted-foreground">{t.plans.empty}</p>
+          )}
           <ul className="mt-12 grid gap-5 md:grid-cols-3">
-            {t.plans.items.map((plan) => (
-              <li key={plan.name}>
-                <Reveal className="h-full">
-                  <div className="flex h-full flex-col rounded-sm border-t-2 border-gold bg-card p-7 shadow-sm">
-                    <h3 className="font-serif text-lg font-medium">{plan.name}</h3>
-                    <p className="mt-2 flex-1 text-sm leading-relaxed text-muted-foreground">{plan.desc}</p>
-                    <p className="mt-6 font-serif text-2xl text-primary">
-                      <span className="mr-2 align-middle font-sans text-xs text-muted-foreground">
-                        {t.plans.perPerson}
-                      </span>
-                      {plan.price}
-                    </p>
-                  </div>
-                </Reveal>
+            {plans.data?.map((plan) => (
+              <li key={plan.id}>
+                <div className="flex h-full flex-col rounded-sm border-t-2 border-gold bg-card p-7 shadow-sm">
+                  <h3 className="font-serif text-lg font-medium">{pick(plan.name, lang)}</h3>
+                  <p className="mt-2 flex-1 text-sm leading-relaxed text-muted-foreground">{pick(plan.desc, lang)}</p>
+                  <p className="mt-6 font-serif text-2xl text-primary">
+                    <span className="mr-2 align-middle font-sans text-xs text-muted-foreground">
+                      {t.plans.perPerson}
+                    </span>
+                    {formatYen(plan.price, locale)}
+                  </p>
+                </div>
               </li>
             ))}
           </ul>

@@ -1,5 +1,5 @@
 /** 予約ページ・管理画面から API を呼ぶ処理と、表示用の小さな関数 */
-import { fewRoomsThreshold, type PlanId } from './rules'
+import { fewRoomsThreshold } from './rules'
 
 export type DayAvailability = { remaining: number; closed: boolean }
 
@@ -20,7 +20,8 @@ export async function fetchAvailability(room: string, from: string, to: string) 
 }
 
 export interface BookingRequest {
-  plan: PlanId
+  /** プランの ID（管理画面で作ったもの） */
+  plan: string
   checkIn: string
   checkOut: string
   guests: number
@@ -36,7 +37,7 @@ export interface BookingRequest {
 
 export interface BookingResult {
   code: string
-  plan: PlanId
+  plan: string
   checkIn: string
   checkOut: string
   guests: number

@@ -4,8 +4,11 @@
 宿・住所・電話番号・料金・写真（AI で生成）はすべて架空です。
 
 - 日本語（`/`）・英語（`/en`）・中国語 簡体字（`/zh`）・韓国語（`/ko`）に対応
-- カレンダーから予約できる（`/reserve`）。宿の方は `/admin` で予約の確認・キャンセル・休館日の設定ができる
-- React 19 + TypeScript + Vite + Tailwind CSS v4、Cloudflare Workers（静的アセット＋API）と D1 で公開
+- カレンダーから予約できる（`/reserve`）
+- お知らせ（写真つき）をトップページと `/news` に表示
+- 宿の方は `/admin` で、予約の確認・キャンセル・休館日の設定、お知らせの更新、宿泊プランと料金の変更ができる
+- React 19 + TypeScript + Vite + Tailwind CSS v4、Cloudflare Workers（静的アセット＋API）・D1（データ）・R2（写真）で公開
+- 開発の計画は `PLAN.md`
 
 ```bash
 npm install

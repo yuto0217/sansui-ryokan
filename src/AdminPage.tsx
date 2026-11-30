@@ -1,18 +1,30 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react'
+import { NewsAdmin } from './admin/NewsAdmin'
+import { PlansAdmin } from './admin/PlansAdmin'
+import { api } from './admin/shared'
 import { addMonths, formatDate, formatMonth, formatYen, monthDays, weekdayLabels } from './booking/client'
-import { nightsOf, roomTypes, todayJst, type PlanId, type RoomType } from './booking/rules'
+import type { Plan } from './booking/content'
+import { nightsOf, roomTypes, todayJst, type RoomType } from './booking/rules'
 import { Icon } from './components/ui'
-import { ja } from './i18n/ja'
 
 /**
- * 宿の方が使う管理画面（/admin・日本語のみ）。
- * パスワードでログインし、予約の確認・キャンセルと、休館日（予約を受け付けない日）の設定ができる。
+ * 宿の方が使う管理画面（/admin・日本語のみ）。パスワードでログインして使う。
+ *   - 予約：予約の確認・キャンセルと、休館日（予約を受け付けない日）の設定
+ *   - お知らせ：写真つきのお知らせの作成・編集・削除（src/admin/NewsAdmin.tsx）
+ *   - プラン・料金：宿泊プランと料金の変更（src/admin/PlansAdmin.tsx）
  */
+
+type Tab = 'bookings' | 'news' | 'plans'
+const tabs: { id: Tab; label: string }[] = [
+  { id: 'bookings', label: '予約' },
+  { id: 'news', label: 'お知らせ' },
+  { id: 'plans', label: 'プラン・料金' },
+]
 
 interface AdminBooking {
   code: string
   status: 'confirmed' | 'cancelled'
-  plan_id: PlanId
+  plan_id: string
   room_type: RoomType
   check_in: string
   check_out: string
@@ -31,22 +43,11 @@ interface AdminBooking {
 const roomLabel: Record<RoomType, string> = { mountain: '山側 和室', onsen: '露天風呂付き' }
 const roomShort: Record<RoomType, string> = { mountain: '山側', onsen: '露天' }
 const langLabel: Record<string, string> = { ja: '日本語', en: '英語', zh: '中国語', ko: '韓国語' }
-const planLabel = (id: PlanId) => ja.plans.items.find((p) => p.id === id)?.name ?? id
-
-async function api<T>(path: string, init?: RequestInit) {
-  const res = await fetch(`/api/admin/${path}`, {
-    ...init,
-    headers: init?.body ? { 'Content-Type': 'application/json' } : undefined,
-  })
-  const data = (await res.json().catch(() => ({ ok: false, error: 'server_error' }))) as T & {
-    ok: boolean
-    error?: string
-  }
-  return { status: res.status, data }
-}
 
 export function AdminPage() {
   const [state, setState] = useState<'checking' | 'login' | 'in' | 'not_configured'>('checking')
+  const [tab, setTab] = useState<Tab>('bookings')
+  const unauthorized = useCallback(() => setState('login'), [])
 
   useEffect(() => {
     document.documentElement.lang = 'ja'
@@ -58,11 +59,11 @@ export function AdminPage() {
 
   return (
     <div className="min-h-svh bg-secondary">
-      <title>予約の管理｜山翠の宿</title>
+      <title>管理画面｜山翠の宿</title>
       <meta name="robots" content="noindex, nofollow" />
       <header className="border-b bg-ink text-ink-foreground">
         <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-5">
-          <p className="font-serif tracking-[0.15em]">山翠の宿 予約の管理</p>
+          <p className="font-serif tracking-[0.15em]">山翠の宿 管理画面</p>
           {state === 'in' && (
             <button
               type="button"
@@ -85,7 +86,30 @@ export function AdminPage() {
           </p>
         )}
         {state === 'login' && <Login onSuccess={() => setState('in')} />}
-        {state === 'in' && <Dashboard onUnauthorized={() => setState('login')} />}
+        {state === 'in' && (
+          <>
+            <nav aria-label="管理画面のメニュー" className="mb-6 flex gap-1 overflow-x-auto border-b">
+              {tabs.map((t) => (
+                <button
+                  key={t.id}
+                  type="button"
+                  aria-current={tab === t.id ? 'page' : undefined}
+                  onClick={() => setTab(t.id)}
+                  className={`-mb-px shrink-0 border-b-2 px-4 py-3 text-sm transition ${
+                    tab === t.id
+                      ? 'border-primary font-bold text-primary'
+                      : 'border-transparent text-muted-foreground hover:text-foreground'
+                  }`}
+                >
+                  {t.label}
+                </button>
+              ))}
+            </nav>
+            {tab === 'bookings' && <Dashboard onUnauthorized={unauthorized} />}
+            {tab === 'news' && <NewsAdmin onUnauthorized={unauthorized} />}
+            {tab === 'plans' && <PlansAdmin onUnauthorized={unauthorized} />}
+          </>
+        )}
       </main>
     </div>
   )
@@ -161,6 +185,14 @@ function Dashboard({ onUnauthorized }: { onUnauthorized: () => void }) {
   useEffect(() => {
     void load()
   }, [load])
+
+  // 予約の一覧にプラン名を出すため（非表示にしたプランも含む）
+  const [planNames, setPlanNames] = useState<Record<string, string>>({})
+  useEffect(() => {
+    void api<{ plans: Plan[] }>('plans').then(({ data }) => {
+      if (data.ok) setPlanNames(Object.fromEntries(data.plans.map((p) => [p.id, p.name.ja])))
+    })
+  }, [])
 
   const confirmed = bookings.filter((b) => b.status === 'confirmed')
 
@@ -280,7 +312,7 @@ function Dashboard({ onUnauthorized }: { onUnauthorized: () => void }) {
         {staying.length === 0 ? (
           <p className="mt-4 text-sm text-muted-foreground">この日に泊まる・出発する予約はありません。</p>
         ) : (
-          <BookingList bookings={staying} onCancel={cancel} />
+          <BookingList bookings={staying} planNames={planNames} onCancel={cancel} />
         )}
       </section>
 
@@ -291,14 +323,22 @@ function Dashboard({ onUnauthorized }: { onUnauthorized: () => void }) {
         {monthList.length === 0 ? (
           <p className="mt-4 text-sm text-muted-foreground">予約はありません。</p>
         ) : (
-          <BookingList bookings={monthList} onCancel={cancel} />
+          <BookingList bookings={monthList} planNames={planNames} onCancel={cancel} />
         )}
       </section>
     </div>
   )
 }
 
-function BookingList({ bookings, onCancel }: { bookings: AdminBooking[]; onCancel: (b: AdminBooking) => void }) {
+function BookingList({
+  bookings,
+  planNames,
+  onCancel,
+}: {
+  bookings: AdminBooking[]
+  planNames: Record<string, string>
+  onCancel: (b: AdminBooking) => void
+}) {
   return (
     <ul className="mt-4 divide-y border-y">
       {bookings.map((b) => (
@@ -322,7 +362,8 @@ function BookingList({ bookings, onCancel }: { bookings: AdminBooking[]; onCance
             <p className="mt-1">
               {formatDate(b.check_in, 'ja')} 〜 {formatDate(b.check_out, 'ja')}（
               {nightsOf(b.check_in, b.check_out).length}泊）／
-              {roomLabel[b.room_type]}／{planLabel(b.plan_id)}／{b.guests}名／{formatYen(b.total_price, 'ja')}
+              {roomLabel[b.room_type]}／{planNames[b.plan_id] ?? b.plan_id}／{b.guests}名／
+              {formatYen(b.total_price, 'ja')}
             </p>
             <p className="mt-1 text-muted-foreground">
               {b.phone}／<span className="break-all">{b.email}</span>

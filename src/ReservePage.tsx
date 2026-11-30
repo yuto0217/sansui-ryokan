@@ -12,6 +12,7 @@ import {
   type BookingResult,
   type DayAvailability,
 } from './booking/client'
+import { pick } from './booking/content'
 import {
   addDays,
   arrivalTimes,
@@ -19,11 +20,10 @@ import {
   diffDays,
   maxNights,
   nightsOf,
-  plans,
   roomTypes,
   totalPrice,
-  type PlanId,
 } from './booking/rules'
+import { usePlans } from './booking/useContent'
 import { SiteFrame } from './components/SiteFrame'
 import { Heading, Icon } from './components/ui'
 import { contents, languages, pagePath, type LangCode } from './i18n'
@@ -43,7 +43,10 @@ export function ReservePage({ lang }: { lang: LangCode }) {
   const maxMonth = addMonths(last.slice(0, 7), 1)
 
   const [step, setStep] = useState<Step>(1)
-  const [plan, setPlan] = useState<PlanId>('standard')
+  // プランは宿の方が管理画面で決めたもの。選ぶまでは最初のプラン
+  const planList = usePlans()
+  const [planId, setPlanId] = useState<string | null>(null)
+  const plan = planList.data?.find((p) => p.id === planId) ?? planList.data?.[0] ?? null
   const [guests, setGuests] = useState(2)
   const [month, setMonth] = useState(minMonth)
   const [checkIn, setCheckIn] = useState<string | null>(null)
@@ -55,7 +58,7 @@ export function ReservePage({ lang }: { lang: LangCode }) {
   const [error, setError] = useState('')
   const [done, setDone] = useState<BookingResult | null>(null)
 
-  const room = plans[plan].room
+  const room = plan?.room ?? 'mountain'
   const roomRule = roomTypes[room]
 
   // 表示している2か月分（＋チェックアウト用に少し先まで）の空室を読み込む
@@ -76,15 +79,17 @@ export function ReservePage({ lang }: { lang: LangCode }) {
   }, [loadAvailability])
 
   // プランを変えて部屋の種類が変わったら、日付と人数を選び直してもらう
-  const changePlan = (next: PlanId) => {
-    if (plans[next].room !== room) {
+  const changePlan = (nextId: string) => {
+    const next = planList.data?.find((p) => p.id === nextId)
+    if (!next) return
+    if (next.room !== room) {
       setCheckIn(null)
       setCheckOut(null)
       setDays({})
     }
-    const rule = roomTypes[plans[next].room]
+    const rule = roomTypes[next.room]
     setGuests((g) => Math.min(Math.max(g, rule.minGuests), rule.maxGuests))
-    setPlan(next)
+    setPlanId(next.id)
   }
 
   const nightAvailable = (date: string) => {
@@ -112,8 +117,8 @@ export function ReservePage({ lang }: { lang: LangCode }) {
   }
 
   const nights = checkIn && checkOut ? diffDays(checkIn, checkOut) : 0
-  const total = nights ? totalPrice(plan, guests, nights) : 0
-  const planName = t.plans.items.find((p) => p.id === plan)?.name ?? plan
+  const total = nights && plan ? totalPrice(plan.price, guests, nights) : 0
+  const planName = plan ? pick(plan.name, lang) : b.notSelected
 
   const goStep = (next: Step) => {
     setError('')
@@ -122,10 +127,10 @@ export function ReservePage({ lang }: { lang: LangCode }) {
   }
 
   async function submit() {
-    if (!checkIn || !checkOut || sending) return
+    if (!checkIn || !checkOut || !plan || sending) return
     setSending(true)
     setError('')
-    const result = await postBooking({ plan, checkIn, checkOut, guests, lang, ...guest }).catch(() => ({
+    const result = await postBooking({ plan: plan.id, checkIn, checkOut, guests, lang, ...guest }).catch(() => ({
       ok: false as const,
       error: 'server_error',
     }))
@@ -166,7 +171,7 @@ export function ReservePage({ lang }: { lang: LangCode }) {
   const totalBox = nights > 0 && (
     <div className="mt-5 border-t pt-5">
       <p className="text-xs text-muted-foreground">
-        {fill(b.breakdown, { price: formatYen(plans[plan].price, locale), guests, nights })}
+        {fill(b.breakdown, { price: formatYen(plan?.price ?? 0, locale), guests, nights })}
       </p>
       <p className="mt-1 flex items-baseline justify-between gap-4">
         <span className="text-sm">{b.total}</span>
@@ -185,7 +190,7 @@ export function ReservePage({ lang }: { lang: LangCode }) {
           </p>
 
           {done ? (
-            <Done result={done} lang={lang} />
+            <Done result={done} lang={lang} planName={planName} />
           ) : (
             <>
               <ol className="mx-auto mt-10 flex max-w-xl justify-between gap-2 text-xs md:text-sm">
@@ -221,13 +226,13 @@ export function ReservePage({ lang }: { lang: LangCode }) {
                       <Field label={b.plan} htmlFor="plan">
                         <select
                           id="plan"
-                          value={plan}
-                          onChange={(e) => changePlan(e.target.value as PlanId)}
+                          value={plan?.id ?? ''}
+                          onChange={(e) => changePlan(e.target.value)}
                           className={inputClass}
                         >
-                          {t.plans.items.map((p) => (
+                          {planList.data?.map((p) => (
                             <option key={p.id} value={p.id}>
-                              {p.name}（{formatYen(plans[p.id].price, locale)}）
+                              {pick(p.name, lang)}（{formatYen(p.price, locale)}）
                             </option>
                           ))}
                         </select>
@@ -257,7 +262,7 @@ export function ReservePage({ lang }: { lang: LangCode }) {
                         {fill(b.maxNights, { n: maxNights })}
                       </span>
                     </p>
-                    {loadError ? (
+                    {loadError || planList.error ? (
                       <p role="alert" className="rounded-sm border border-danger/40 p-4 text-sm text-danger">
                         {b.errors.loadFailed}
                       </p>
@@ -283,7 +288,7 @@ export function ReservePage({ lang }: { lang: LangCode }) {
                     {totalBox}
                     <button
                       type="button"
-                      disabled={!checkIn || !checkOut}
+                      disabled={!checkIn || !checkOut || !plan}
                       onClick={() => goStep(2)}
                       className={primaryButton}
                     >
@@ -432,11 +437,10 @@ export function ReservePage({ lang }: { lang: LangCode }) {
   )
 }
 
-function Done({ result, lang }: { result: BookingResult; lang: LangCode }) {
+function Done({ result, lang, planName }: { result: BookingResult; lang: LangCode; planName: string }) {
   const t = contents[lang]
   const b = t.booking
   const locale = languages.find((l) => l.code === lang)!.htmlLang
-  const planName = t.plans.items.find((p) => p.id === result.plan)?.name ?? result.plan
   return (
     <div role="status" className="mx-auto mt-10 max-w-2xl rounded-sm bg-card p-6 text-center shadow-sm md:p-10">
       <p className="font-serif text-2xl text-primary">{b.done.title}</p>

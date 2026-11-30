@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client'
 import { createBrowserRouter } from 'react-router'
 import { RouterProvider } from 'react-router/dom'
 import { InnPage } from './InnPage'
+import { NewsPage } from './NewsPage'
 import { ReservePage } from './ReservePage'
 import { languages, pagePath } from './i18n'
 import './index.css'
@@ -14,13 +15,15 @@ const AdminPage = lazy(() => import('./AdminPage').then((m) => ({ default: m.Adm
  * ページの一覧
  *   /・/en・/zh・/ko                     … 宿のトップページ
  *   /reserve・/en/reserve など           … 予約ページ
- *   /admin                               … 宿の方の管理画面
+ *   /news・/en/news など                 … お知らせの一覧
+ *   /admin                               … 宿の方の管理画面（予約・お知らせ・プランと料金）
  * それ以外の URL は日本語のトップページ
  */
 const router = createBrowserRouter([
   ...languages.flatMap((lang) => [
     { path: pagePath(lang.code), element: <InnPage lang={lang.code} /> },
     { path: pagePath(lang.code, 'reserve'), element: <ReservePage lang={lang.code} /> },
+    { path: pagePath(lang.code, 'news'), element: <NewsPage lang={lang.code} /> },
   ]),
   {
     path: '/admin',

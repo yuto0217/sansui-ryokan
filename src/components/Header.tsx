@@ -27,6 +27,9 @@ export function Header({ lang, t, page }: { lang: LangCode; t: Content; page: Pa
               {t.nav[id]}
             </a>
           ))}
+          <Link to={pagePath(lang, 'news')} className="py-2 transition-colors hover:text-primary">
+            {t.nav.news}
+          </Link>
         </nav>
 
         <div className="flex items-center gap-2">
@@ -61,6 +64,9 @@ export function Header({ lang, t, page }: { lang: LangCode; t: Content; page: Pa
               {t.nav[id]}
             </a>
           ))}
+          <Link to={pagePath(lang, 'news')} onClick={close} className="border-b py-4 text-sm">
+            {t.nav.news}
+          </Link>
           <Link to={pagePath(lang, 'reserve')} onClick={close} className="py-4 text-sm font-bold text-primary">
             {t.nav.reserve}
           </Link>
