@@ -46,6 +46,6 @@ export const contentLimits = {
   maxPrice: 1_000_000,
   newsTitle: 100,
   newsBody: 4000,
-  /** 写真のファイルの大きさ（バイト） */
-  image: 5 * 1024 * 1024,
+  /** 写真のファイルの大きさ（バイト）。D1 に保存するので、1件の上限（2MB）より小さくする */
+  image: 1.5 * 1024 * 1024,
 }
