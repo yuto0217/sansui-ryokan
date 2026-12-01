@@ -17,7 +17,7 @@ export function NewsSection({ lang }: { lang: LangCode }) {
   if (!data || data.length === 0) return null
 
   return (
-    <section id="news" className="scroll-mt-20 border-t px-5 py-20 md:py-24">
+    <section id="news" className="scroll-mt-20 px-5 pt-20 pb-4 md:pt-24 md:pb-8">
       <div className="mx-auto max-w-6xl">
         <Reveal>
           <Heading kicker="NEWS" title={t.news.heading} />
