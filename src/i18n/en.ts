@@ -59,15 +59,6 @@ export const en: Content = {
     more: 'Learn more',
     allPages: 'All pages',
   },
-  search: {
-    title: 'Check availability',
-    checkIn: 'Check-in',
-    nights: 'Nights',
-    guests: 'Guests',
-    nightsUnit: '{n} night(s)',
-    guestsUnit: '{n} guest(s)',
-    submit: 'Search',
-  },
   home: {
     title: ['A quiet stay', 'in the mountains.'],
     lead: 'Open-air baths fed straight from the hot spring and seasonal kaiseki cuisine. Relax at our small inn of just eight rooms.',

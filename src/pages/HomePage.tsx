@@ -3,7 +3,6 @@ import { photos as P } from '../assets/photos'
 import { formatYen } from '../booking/client'
 import { pick } from '../booking/content'
 import { usePlans } from '../booking/useContent'
-import { SearchBox } from '../components/SearchBox'
 import { SiteFrame } from '../components/SiteFrame'
 import { Contours, Heading, Icon, Reveal, Wave } from '../components/ui'
 import { contents, languages, pagePath, type LangCode, type SitePage } from '../i18n'
@@ -20,7 +19,7 @@ const cards: { page: SitePage; image: string; position?: string }[] = [
 ]
 
 /**
- * トップページ：大きな写真で宿の雰囲気を伝え、空室検索から予約へ。
+ * トップページ：大きな写真で宿の雰囲気を伝える（予約はヘッダー・スマホ下部のボタンから）。
  * 下に、宿の紹介・各ページへの入口・宿泊プラン（管理画面で更新）・お知らせ
  */
 export function HomePage({ lang }: { lang: LangCode }) {
@@ -30,8 +29,8 @@ export function HomePage({ lang }: { lang: LangCode }) {
 
   return (
     <SiteFrame lang={lang} page="home" title={t.meta.title} description={t.meta.description}>
-      {/* 大きな写真（ゆっくり寄っていく動き）と空室検索 */}
-      <section className="relative isolate flex min-h-[calc(100svh-6rem)] flex-col justify-end overflow-hidden">
+      {/* 大きな写真（ゆっくり寄っていく動き） */}
+      <section className="relative isolate flex min-h-[calc(100svh-12.5rem)] flex-col md:min-h-[calc(100svh-6rem)] justify-end overflow-hidden">
         <img
           src={P.hero}
           alt=""
@@ -55,9 +54,6 @@ export function HomePage({ lang }: { lang: LangCode }) {
             ))}
           </h1>
           <p className="mt-6 max-w-md text-sm leading-loose text-ink-foreground/90 md:text-base">{t.home.lead}</p>
-          <div className="mt-8 max-w-4xl">
-            <SearchBox lang={lang} />
-          </div>
         </div>
         <Wave shape="slant" />
       </section>

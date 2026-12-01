@@ -56,15 +56,6 @@ export const ja: Content = {
     more: 'くわしく見る',
     allPages: 'すべてのページ',
   },
-  search: {
-    title: '空室検索',
-    checkIn: 'チェックイン',
-    nights: '泊数',
-    guests: '人数',
-    nightsUnit: '{n}泊',
-    guestsUnit: '{n}名',
-    submit: '空室を検索する',
-  },
   home: {
     title: ['山あいで、', '静かな時間を。'],
     lead: '源泉かけ流しの露天風呂と、季節の会席料理。全8室の小さな宿で、ゆっくりとお過ごしください。',

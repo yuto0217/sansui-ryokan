@@ -46,15 +46,6 @@ export const zh: Content = {
     more: '查看详情',
     allPages: '所有页面',
   },
-  search: {
-    title: '查询空房',
-    checkIn: '入住日期',
-    nights: '住宿天数',
-    guests: '人数',
-    nightsUnit: '{n}晚',
-    guestsUnit: '{n}人',
-    submit: '查询空房',
-  },
   home: {
     title: ['在山间，', '享受宁静时光。'],
     lead: '源泉直供的露天温泉与时令会席料理。在仅有8间客房的小旅馆里，悠闲地度过时光。',
