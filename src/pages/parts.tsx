@@ -83,3 +83,13 @@ export function MediaRow({
     </Reveal>
   )
 }
+
+/** 写真が上にあるカード（館内・周辺観光・土地の魅力など） */
+export function PhotoCard({ image, children }: { image: string; children: ReactNode }) {
+  return (
+    <article className="flex h-full flex-col overflow-hidden rounded-sm bg-card shadow-sm">
+      <img src={image} alt="" loading="lazy" width={1200} height={800} className="aspect-[3/2] w-full object-cover" />
+      <div className="flex flex-1 flex-col p-6">{children}</div>
+    </article>
+  )
+}
