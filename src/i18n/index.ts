@@ -1,8 +1,10 @@
 import { en } from './en'
 import { ja } from './ja'
 import { ko } from './ko'
-import type { Content } from './types'
+import type { Content, SitePage } from './types'
 import { zh } from './zh'
+
+export { sitePages, type SitePage } from './types'
 
 export type LangCode = 'ja' | 'en' | 'zh' | 'ko'
 
@@ -16,12 +18,13 @@ export const languages: { code: LangCode; path: string; label: string; htmlLang:
 
 export const contents: Record<LangCode, Content> = { ja, en, zh, ko }
 
-export type PageKind = 'home' | 'reserve' | 'news'
+/** ページの種類。トップ（home）・予約（reserve）と、宿の各ページ（rooms など） */
+export type PageKind = 'home' | 'reserve' | SitePage
 
 /**
  * その言語の各ページの URL
- *   日本語：/・/reserve・/news
- *   英語：/en・/en/reserve・/en/news（中国語・韓国語も同じ）
+ *   日本語：/・/rooms・/onsen・…・/reserve
+ *   英語：/en・/en/rooms・…・/en/reserve（中国語・韓国語も同じ）
  */
 export function pagePath(lang: LangCode, page: PageKind = 'home') {
   const base = languages.find((l) => l.code === lang)!.path

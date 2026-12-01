@@ -1,8 +1,14 @@
 import { useEffect, type ReactNode } from 'react'
-import { contents, creatorUrl, languages, pagePath, type LangCode, type PageKind } from '../i18n'
+import { Link } from 'react-router'
+import { contents, creatorUrl, languages, pagePath, sitePages, type LangCode, type PageKind } from '../i18n'
 import { Header } from './Header'
+import { Heading, Icon, Reveal } from './ui'
 
-/** すべてのページに共通の枠（見本サイトの表示・ヘッダー・フッター・ページの言語とタイトル） */
+/**
+ * すべてのページに共通の枠
+ *   見本サイトの表示・ヘッダー・（予約ページ以外）ご予約の案内・フッターのサイトマップ・スマホ下部の予約ボタン、
+ *   ページの言語とタイトル
+ */
 export function SiteFrame({
   lang,
   page,
@@ -18,6 +24,7 @@ export function SiteFrame({
 }) {
   const t = contents[lang]
   const current = languages.find((l) => l.code === lang)!
+  const showReserve = page !== 'reserve'
 
   // <html lang> をページの言語に合わせる（読み上げソフトや書体の切り替えに使う）
   useEffect(() => {
@@ -25,7 +32,7 @@ export function SiteFrame({
   }, [current.htmlLang])
 
   return (
-    <div id="top">
+    <div id="top" className={showReserve ? 'pb-20 md:pb-0' : ''}>
       <title>{title}</title>
       <meta name="description" content={description} />
       {languages.map((l) => (
@@ -53,20 +60,118 @@ export function SiteFrame({
         {children}
       </main>
 
-      <footer className="bg-ink px-5 py-12 text-ink-foreground">
-        <div className="mx-auto flex max-w-6xl flex-col gap-6 md:flex-row md:items-end md:justify-between">
-          <div>
-            <p className="font-serif text-xl tracking-[0.15em]">{t.innName}</p>
-            <p className="mt-3 text-xs leading-relaxed text-ink-foreground/70">{t.access.address}</p>
+      {showReserve && <ReserveBlock lang={lang} />}
+
+      <footer className="bg-ink px-5 pt-14 pb-10 text-ink-foreground">
+        <div className="mx-auto max-w-6xl">
+          <div className="grid gap-10 md:grid-cols-[1fr_2fr]">
+            <div>
+              <p className="font-serif text-xl tracking-[0.15em]">{t.innName}</p>
+              <p className="mt-3 text-xs leading-relaxed text-ink-foreground/70">{t.access.address}</p>
+              <p className="mt-1 text-xs text-ink-foreground/70">
+                {t.reserve.phoneLabel} {t.reserve.phone}
+              </p>
+            </div>
+            <nav aria-label={t.footer.sitemap}>
+              <p className="kicker">SITE MAP</p>
+              <ul className="mt-4 grid grid-cols-2 gap-x-6 gap-y-3 text-sm sm:grid-cols-3">
+                {(['home', ...sitePages, 'reserve'] as const).map((p) => (
+                  <li key={p}>
+                    <Link to={pagePath(lang, p)} className="text-ink-foreground/80 hover:text-ink-foreground">
+                      {p === 'reserve' ? t.ui.reserveCta : t.nav[p]}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
           </div>
-          <div className="text-xs text-ink-foreground/70 md:text-right">
+          <div className="mt-12 flex flex-col gap-2 border-t border-ink-foreground/15 pt-6 text-xs text-ink-foreground/60 sm:flex-row sm:justify-between">
             <a href={creatorUrl} className="underline underline-offset-2 hover:text-ink-foreground">
               {t.footer.credit}
             </a>
-            <p className="mt-2">© 2026 {t.innName}</p>
+            <p>© 2026 {t.innName}</p>
           </div>
         </div>
       </footer>
+
+      {/* スマホでは、どのページでも画面下に「空室検索・予約」ボタンを出す */}
+      {showReserve && (
+        <div className="fixed inset-x-0 bottom-0 z-30 border-t bg-background/95 p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] backdrop-blur md:hidden">
+          <Link
+            to={pagePath(lang, 'reserve')}
+            className="flex h-12 items-center justify-center gap-2 rounded-sm bg-primary text-sm font-bold text-primary-foreground"
+          >
+            <Icon name="calendar" className="size-4" />
+            {t.ui.reserveCta}
+          </Link>
+        </div>
+      )}
     </div>
+  )
+}
+
+/** 各ページの上の見出し（写真の上にページ名と説明） */
+export function PageHeader({
+  image,
+  kicker,
+  title,
+  lead,
+  position = 'center',
+}: {
+  image: string
+  kicker: string
+  title: string
+  lead: string
+  /** 写真のどこを見せるか（CSS の object-position） */
+  position?: string
+}) {
+  return (
+    <section className="relative isolate flex min-h-[44svh] items-end overflow-hidden md:min-h-[52svh]">
+      <img
+        src={image}
+        alt=""
+        fetchPriority="high"
+        className="absolute inset-0 -z-10 size-full object-cover"
+        style={{ objectPosition: position }}
+      />
+      <div className="absolute inset-0 -z-10 bg-linear-to-t from-ink/85 via-ink/40 to-ink/10" />
+      <div className="mx-auto w-full max-w-6xl px-5 pt-20 pb-10 text-ink-foreground md:pb-14">
+        <p className="kicker">{kicker}</p>
+        <h1 className="mt-3 font-serif text-3xl leading-snug font-medium tracking-[0.08em] md:text-5xl">{title}</h1>
+        <p className="mt-4 max-w-2xl text-sm leading-loose text-ink-foreground/90 md:text-base">{lead}</p>
+      </div>
+    </section>
+  )
+}
+
+/** ご予約・お問い合わせの案内（予約ページ以外のすべてのページの下） */
+function ReserveBlock({ lang }: { lang: LangCode }) {
+  const t = contents[lang]
+  return (
+    <section id="reserve" className="scroll-mt-20 bg-primary px-5 py-16 text-primary-foreground md:py-20">
+      <Reveal className="mx-auto max-w-3xl text-center">
+        <Heading kicker="RESERVATION" title={t.reserve.heading} lead={t.reserve.lead} tone="dark" />
+        <div className="mt-10 grid gap-4 sm:grid-cols-2">
+          <div className="rounded-sm border border-primary-foreground/25 p-6">
+            <p className="flex items-center justify-center gap-2 text-sm text-primary-foreground/80">
+              <Icon name="phone" className="size-4" />
+              {t.reserve.phoneLabel}
+            </p>
+            <p className="mt-2 font-serif text-2xl tracking-wider md:text-3xl">{t.reserve.phone}</p>
+            <p className="mt-1 text-xs text-primary-foreground/70">{t.reserve.hours}</p>
+          </div>
+          <div className="flex items-center justify-center rounded-sm border border-primary-foreground/25 p-6">
+            <Link
+              to={pagePath(lang, 'reserve')}
+              className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-sm bg-gold px-6 text-sm font-bold text-ink transition hover:brightness-110"
+            >
+              {t.reserve.online}
+              <Icon name="arrowRight" className="size-4" />
+            </Link>
+          </div>
+        </div>
+        <p className="mt-5 text-xs text-primary-foreground/70">※ {t.reserve.onlineNote}</p>
+      </Reveal>
+    </section>
   )
 }

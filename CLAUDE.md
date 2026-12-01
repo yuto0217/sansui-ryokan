@@ -2,6 +2,22 @@
 
 サイトクリエイトの営業用の見本として作った、架空の温泉旅館「山翠の宿」のホームページ。サイトクリエイトのトップのヒーローに出てくる宿と同じ。
 
+## ページ構成（4言語。日本語は `/`、英語は `/en` から始まる）
+
+| ページ | URL | ファイル |
+|---|---|---|
+| トップ（大きな写真・空室検索・各ページへの入口・プラン・お知らせ） | `/` | `src/pages/HomePage.tsx` |
+| 宿について・客室・温泉・お料理・館内と過ごし方 | `/about`・`/rooms`・`/onsen`・`/cuisine`・`/facilities` | `src/pages/StayPages.tsx` |
+| 宿泊プラン・アクセス・周辺観光・ご利用案内（FAQ） | `/plans`・`/access`・`/sightseeing`・`/guide` | `src/pages/GuidePages.tsx` |
+| お知らせ | `/news` | `src/pages/NewsPage.tsx` |
+| 予約 | `/reserve` | `src/ReservePage.tsx` |
+
+- ページの一覧と順番は `src/i18n/types.ts` の `sitePages`、URL は `pagePath()`（`src/i18n/index.ts`）、ルートは `src/main.tsx`
+- 共通の枠は `src/components/SiteFrame.tsx`（見本サイトの表示・ヘッダー・各ページ上の写真つき見出し・ご予約の案内・フッターのサイトマップ・スマホ下部の予約ボタン）
+- 「空室検索・予約」ボタンはどのページにも出す（ヘッダー、スマホは画面下にも固定）
+- トップの空室検索・プランのページからは、予約ページに条件を付けて移動する（`/reserve?checkIn=…&nights=…&guests=…`、`?plan=…`）
+- 全ページのメニューは body の直下に出す（ヘッダーの backdrop-blur の中に fixed を置くと、ヘッダーの範囲に閉じ込められるため）
+
 ## 予約の仕組み
 
 - お客様：`/reserve`（英語は `/en/reserve` など）でカレンダーから日程・プラン・人数を選び、お客様情報を入れて予約する
