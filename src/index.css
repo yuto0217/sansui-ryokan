@@ -5,13 +5,14 @@
   --font-serif: 'Noto Serif JP', 'Hiragino Mincho ProN', 'Yu Mincho', serif;
   --font-sans: 'Noto Sans JP', 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', 'Meiryo', sans-serif;
 
-  /* 山翠（山の緑）を基調に、和紙のような生成り色と、落ち着いた金色の差し色。色は OKLCH で指定する */
-  --color-background: oklch(0.985 0.006 85);
+  /* 白を基調に、山翠（山の緑）と落ち着いた金色の差し色。色は OKLCH で指定する */
+  --color-background: oklch(1 0 0);
   --color-foreground: oklch(0.26 0.02 160);
   --color-card: oklch(1 0 0);
   --color-primary: oklch(0.38 0.06 165);
   --color-primary-foreground: oklch(0.98 0.006 85);
-  --color-secondary: oklch(0.955 0.012 85);
+  /* ボタンを指したときなどの、ごく薄い色（セクションの背景には使わない） */
+  --color-secondary: oklch(0.965 0.01 120);
   --color-muted-foreground: oklch(0.47 0.02 160);
   --color-gold: oklch(0.66 0.1 75);
   --color-border: oklch(0.88 0.015 85);
@@ -82,6 +83,11 @@
       text-orientation: mixed;
     }
   }
+}
+
+/* 写真の下側を斜めに切る（カードの写真） */
+.cut-slant {
+  clip-path: polygon(0 0, 100% 0, 100% 84%, 0 100%);
 }
 
 /* スクロールでふわっと表示 */

@@ -26,7 +26,7 @@ import {
 } from './booking/rules'
 import { usePlans } from './booking/useContent'
 import { SiteFrame } from './components/SiteFrame'
-import { Heading, Icon } from './components/ui'
+import { Contours, Heading, Icon } from './components/ui'
 import { contents, languages, pagePath, type LangCode } from './i18n'
 
 type Step = 1 | 2 | 3
@@ -210,7 +210,8 @@ export function ReservePage({ lang }: { lang: LangCode }) {
 
   return (
     <SiteFrame lang={lang} page="reserve" title={`${b.title}｜${t.innName}`} description={b.lead}>
-      <section id="booking-top" className="scroll-mt-24 bg-secondary px-5 py-14 md:py-20">
+      <section id="booking-top" className="relative isolate scroll-mt-24 overflow-hidden px-5 py-14 md:py-20">
+        <Contours />
         <div className="mx-auto max-w-6xl">
           <Heading as="h1" kicker="RESERVATION" title={b.title} lead={b.lead} />
           <p className="mx-auto mt-6 max-w-2xl rounded-sm border border-gold/60 bg-card px-4 py-3 text-center text-xs leading-relaxed text-muted-foreground">
@@ -249,7 +250,7 @@ export function ReservePage({ lang }: { lang: LangCode }) {
 
               {step === 1 && (
                 <div className="mt-10 grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
-                  <div className="rounded-sm bg-card p-5 shadow-sm md:p-8">
+                  <div className="rounded-tr-[2rem] rounded-bl-[2rem] border bg-card p-5 shadow-md md:p-8">
                     <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_10rem]">
                       <Field label={b.plan} htmlFor="plan">
                         <select
@@ -311,7 +312,7 @@ export function ReservePage({ lang }: { lang: LangCode }) {
                     )}
                   </div>
 
-                  <aside className="h-fit rounded-sm bg-card p-5 shadow-sm md:p-6 lg:sticky lg:top-28">
+                  <aside className="h-fit rounded-tr-[2rem] rounded-bl-[2rem] border bg-card p-5 shadow-md md:p-6 lg:sticky lg:top-28">
                     {summary}
                     {totalBox}
                     {loaded && checkIn && checkOut && !datesAvailable && (
@@ -341,7 +342,7 @@ export function ReservePage({ lang }: { lang: LangCode }) {
                     e.preventDefault()
                     goStep(3)
                   }}
-                  className="mx-auto mt-10 max-w-2xl space-y-6 rounded-sm bg-card p-5 shadow-sm md:p-8"
+                  className="mx-auto mt-10 max-w-2xl space-y-6 rounded-tr-[2rem] rounded-bl-[2rem] border bg-card p-5 shadow-md md:p-8"
                 >
                   <Field label={b.form.name} htmlFor="name" required={b.required}>
                     <input
@@ -430,7 +431,7 @@ export function ReservePage({ lang }: { lang: LangCode }) {
               )}
 
               {step === 3 && (
-                <div className="mx-auto mt-10 max-w-2xl rounded-sm bg-card p-5 shadow-sm md:p-8">
+                <div className="mx-auto mt-10 max-w-2xl rounded-tr-[2rem] rounded-bl-[2rem] border bg-card p-5 shadow-md md:p-8">
                   <h3 className="font-serif text-xl">{b.confirmTitle}</h3>
                   <div className="mt-6">{summary}</div>
                   <dl className="mt-5 grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 border-t pt-5 text-sm">
@@ -478,7 +479,10 @@ function Done({ result, lang, planName }: { result: BookingResult; lang: LangCod
   const b = t.booking
   const locale = languages.find((l) => l.code === lang)!.htmlLang
   return (
-    <div role="status" className="mx-auto mt-10 max-w-2xl rounded-sm bg-card p-6 text-center shadow-sm md:p-10">
+    <div
+      role="status"
+      className="mx-auto mt-10 max-w-2xl rounded-tr-[2rem] rounded-bl-[2rem] border bg-card p-6 text-center shadow-md md:p-10"
+    >
       <p className="font-serif text-2xl text-primary">{b.done.title}</p>
       <p className="mt-6 text-sm text-muted-foreground">{b.done.number}</p>
       <p className="mt-1 font-serif text-3xl tracking-widest">{result.code}</p>

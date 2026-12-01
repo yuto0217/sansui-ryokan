@@ -8,7 +8,7 @@ import { fill, formatYen } from '../booking/client'
 import type { RoomType } from '../booking/rules'
 import { usePlans } from '../booking/useContent'
 import { PageHeader, SiteFrame } from '../components/SiteFrame'
-import { Icon, Reveal } from '../components/ui'
+import { Icon, Reveal, Wave, WaveLine } from '../components/ui'
 import { contents, languages, type LangCode, type SitePage } from '../i18n'
 import { Block, MediaRow, PhotoCard } from './parts'
 
@@ -54,7 +54,7 @@ export function AboutPage({ lang }: { lang: LangCode }) {
         <MediaRow image={P.lobby}>
           <p className="kicker">CONCEPT</p>
           <h2 className="mt-3 font-serif text-2xl leading-relaxed md:text-3xl">{a.concept.heading}</h2>
-          <span aria-hidden="true" className="mt-5 block h-px w-12 bg-gold" />
+          <WaveLine className="mt-5" />
           <div className="mt-6 space-y-5 text-sm leading-loose md:text-base">
             {a.concept.body.map((p) => (
               <p key={p}>{p}</p>
@@ -146,7 +146,7 @@ export function RoomsPage({ lang }: { lang: LangCode }) {
       <Block kicker="AMENITIES" title={r.amenities.heading} tone="tint">
         <ul className="mx-auto grid max-w-4xl gap-3 sm:grid-cols-2 md:grid-cols-3">
           {r.amenities.items.map((item) => (
-            <li key={item} className="flex items-center gap-2 rounded-sm bg-card px-4 py-3 text-sm shadow-sm">
+            <li key={item} className="flex items-center gap-2 rounded-full border bg-card px-5 py-3 text-sm">
               <Icon name="check" className="size-4 shrink-0 text-gold" />
               {item}
             </li>
@@ -180,7 +180,9 @@ export function OnsenPage({ lang }: { lang: LangCode }) {
           ))}
         </div>
       </Block>
-      <section className="bg-ink px-5 py-16 text-ink-foreground md:py-24">
+      <section className="relative bg-ink px-5 py-24 text-ink-foreground md:py-36">
+        <Wave place="top" shape="slant" />
+        <Wave />
         <div className="mx-auto grid max-w-6xl gap-12 md:grid-cols-2">
           <Reveal>
             <p className="kicker">SPRING</p>

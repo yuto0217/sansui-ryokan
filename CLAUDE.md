@@ -46,7 +46,8 @@
 - 文章は `src/i18n/` の言語ごとのファイル（`ja.ts`・`en.ts`・`zh.ts`・`ko.ts`）にある。項目を足すときは `types.ts` を変えて、4言語すべてに書く
 - 言語を足すときは `src/i18n/index.ts` の `languages` に追加する（URL は `/言語コード`）
 - 写真は `src/assets/photos/`（Figma の画像生成で作った架空の写真21枚、WebP・横幅1200〜1536px）。ページからは `photos`（`src/assets/photos/index.ts`）で使う。足すときは WebP・横幅 1000〜1500px 程度に軽量化し、index.ts に追加する
-- 色は `src/index.css` の `@theme` に OKLCH で定義（山の緑 `primary`、金色 `gold`、生成り `background`、濃い緑 `ink`）
+- 色は `src/index.css` の `@theme` に OKLCH で定義（山の緑 `primary`、金色 `gold`、白 `background`、濃い緑 `ink`）。セクションの背景は基本白にする（`secondary` はボタンを指したときなどの小さな部分だけ）
+- 曲線・斜め線を多めに使う：セクションの境目は `Wave`（波 `wave`・斜め `slant`）、見出しの下は金色の波線 `WaveLine`、白いセクションの飾りは等高線のような `Contours`（すべて `src/components/ui.tsx`）。写真は片側だけ大きく丸めた角（`rounded-[4rem_0.25rem_…]`）、カードの写真は下を斜めに切る（`.cut-slant`）
 - 構成・パッケージのバージョンはサイトクリエイト（MyHomepage リポジトリ）とそろえている。`package-lock.json` のバージョンを不用意に上げない
 - バインディングを変えたら `npm run cf-typegen`
 - 作業の最後に `npm run build` と `npm run lint` が通ることを確認する

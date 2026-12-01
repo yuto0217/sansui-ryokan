@@ -2,7 +2,7 @@ import { useEffect, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { contents, creatorUrl, languages, pagePath, sitePages, type LangCode, type PageKind } from '../i18n'
 import { Header } from './Header'
-import { Heading, Icon, Reveal } from './ui'
+import { Heading, Icon, Reveal, Wave } from './ui'
 
 /**
  * すべてのページに共通の枠
@@ -62,7 +62,9 @@ export function SiteFrame({
 
       {showReserve && <ReserveBlock lang={lang} />}
 
-      <footer className="bg-ink px-5 pt-14 pb-10 text-ink-foreground">
+      <footer className="relative bg-ink px-5 pt-24 pb-10 text-ink-foreground md:pt-32">
+        {/* 上のセクション（ご予約の案内、予約ページでは白）との境目を波にする */}
+        <Wave place="top" fill={showReserve ? 'var(--color-primary)' : 'var(--color-background)'} />
         <div className="mx-auto max-w-6xl">
           <div className="grid gap-10 md:grid-cols-[1fr_2fr]">
             <div>
@@ -135,11 +137,12 @@ export function PageHeader({
         style={{ objectPosition: position }}
       />
       <div className="absolute inset-0 -z-10 bg-linear-to-t from-ink/85 via-ink/40 to-ink/10" />
-      <div className="mx-auto w-full max-w-6xl px-5 pt-20 pb-10 text-ink-foreground md:pb-14">
+      <div className="mx-auto w-full max-w-6xl px-5 pt-20 pb-16 text-ink-foreground md:pb-24">
         <p className="kicker">{kicker}</p>
         <h1 className="mt-3 font-serif text-3xl leading-snug font-medium tracking-[0.08em] md:text-5xl">{title}</h1>
         <p className="mt-4 max-w-2xl text-sm leading-loose text-ink-foreground/90 md:text-base">{lead}</p>
       </div>
+      <Wave />
     </section>
   )
 }
@@ -148,11 +151,15 @@ export function PageHeader({
 function ReserveBlock({ lang }: { lang: LangCode }) {
   const t = contents[lang]
   return (
-    <section id="reserve" className="scroll-mt-20 bg-primary px-5 py-16 text-primary-foreground md:py-20">
+    <section
+      id="reserve"
+      className="relative scroll-mt-20 bg-primary px-5 pt-24 pb-8 text-primary-foreground md:pt-32 md:pb-12"
+    >
+      <Wave place="top" shape="slant" />
       <Reveal className="mx-auto max-w-3xl text-center">
         <Heading kicker="RESERVATION" title={t.reserve.heading} lead={t.reserve.lead} tone="dark" />
         <div className="mt-10 grid gap-4 sm:grid-cols-2">
-          <div className="rounded-sm border border-primary-foreground/25 p-6">
+          <div className="rounded-[2rem_0.25rem] border border-primary-foreground/25 p-6">
             <p className="flex items-center justify-center gap-2 text-sm text-primary-foreground/80">
               <Icon name="phone" className="size-4" />
               {t.reserve.phoneLabel}
@@ -160,10 +167,10 @@ function ReserveBlock({ lang }: { lang: LangCode }) {
             <p className="mt-2 font-serif text-2xl tracking-wider md:text-3xl">{t.reserve.phone}</p>
             <p className="mt-1 text-xs text-primary-foreground/70">{t.reserve.hours}</p>
           </div>
-          <div className="flex items-center justify-center rounded-sm border border-primary-foreground/25 p-6">
+          <div className="flex items-center justify-center rounded-[0.25rem_2rem] border border-primary-foreground/25 p-6">
             <Link
               to={pagePath(lang, 'reserve')}
-              className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-sm bg-gold px-6 text-sm font-bold text-ink transition hover:brightness-110"
+              className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-gold px-6 text-sm font-bold text-ink transition hover:brightness-110"
             >
               {t.reserve.online}
               <Icon name="arrowRight" className="size-4" />

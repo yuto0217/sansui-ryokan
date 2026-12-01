@@ -64,7 +64,7 @@ export function PlansPage({ lang }: { lang: LangCode }) {
             return (
               <li key={plan.id}>
                 <Reveal>
-                  <article className="grid gap-5 rounded-sm border-l-4 border-gold bg-card p-6 shadow-sm md:grid-cols-[1fr_auto] md:items-center md:p-8">
+                  <article className="grid gap-5 rounded-tr-[3rem] rounded-bl-[3rem] border-l-4 border-gold bg-card p-6 shadow-md md:grid-cols-[1fr_auto] md:items-center md:p-8">
                     <div>
                       <h2 className="font-serif text-xl md:text-2xl">{pick(plan.name, lang)}</h2>
                       {pick(plan.desc, lang) && (
@@ -89,7 +89,7 @@ export function PlansPage({ lang }: { lang: LangCode }) {
                       </p>
                       <Link
                         to={`${pagePath(lang, 'reserve')}?plan=${encodeURIComponent(plan.id)}`}
-                        className="inline-flex h-12 items-center justify-center gap-2 rounded-sm bg-primary px-6 text-sm font-bold text-primary-foreground transition hover:brightness-110"
+                        className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-primary px-6 text-sm font-bold text-primary-foreground transition hover:brightness-110"
                       >
                         <Icon name="calendar" className="size-4" />
                         {t.plans.book}
@@ -131,7 +131,7 @@ export function AccessPage({ lang }: { lang: LangCode }) {
         <div className="grid gap-5 md:grid-cols-2">
           {[a.parking, a.shuttle].map((item) => (
             <Reveal key={item.heading} className="h-full">
-              <article className="h-full rounded-sm border-t-2 border-gold bg-card p-6 shadow-sm">
+              <article className="h-full rounded-tl-[2.5rem] rounded-br-[2.5rem] border-t-2 border-gold bg-card p-6 shadow-md">
                 <h2 className="font-serif text-xl">{item.heading}</h2>
                 <p className="mt-3 text-sm leading-relaxed md:text-base">{item.text}</p>
               </article>
@@ -149,7 +149,7 @@ function MapPlaceholder({ label }: { label: string }) {
     <div
       role="img"
       aria-label={label}
-      className="relative mt-6 aspect-[16/9] overflow-hidden rounded-sm border bg-secondary"
+      className="relative mt-6 aspect-[16/9] overflow-hidden rounded-[3rem_0.25rem] border bg-secondary"
     >
       <svg viewBox="0 0 320 180" className="absolute inset-0 size-full" aria-hidden="true">
         <path
@@ -231,7 +231,7 @@ export function GuidePageView({ lang }: { lang: LangCode }) {
       <Block kicker="FAQ" title={g.faq.heading} narrow>
         <div className="space-y-3">
           {g.faq.items.map((item) => (
-            <details key={item.q} className="group rounded-sm border bg-card">
+            <details key={item.q} className="group rounded-tr-[1.5rem] rounded-bl-[1.5rem] border bg-card">
               <summary className="flex cursor-pointer list-none items-start gap-3 p-5 font-medium [&::-webkit-details-marker]:hidden">
                 <span aria-hidden="true" className="font-serif text-gold">
                   Q.
