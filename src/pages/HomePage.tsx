@@ -1,8 +1,5 @@
 import { Link } from 'react-router'
-import bathImg from '../assets/photos/bath.webp'
-import heroImg from '../assets/photos/hero.webp'
-import mealImg from '../assets/photos/meal.webp'
-import roomImg from '../assets/photos/room.webp'
+import { photos as P } from '../assets/photos'
 import { formatYen } from '../booking/client'
 import { pick } from '../booking/content'
 import { usePlans } from '../booking/useContent'
@@ -14,12 +11,12 @@ import { NewsSection } from './NewsPage'
 
 /** 各ページへの入口のカード（写真と、写真のどこを見せるか） */
 const cards: { page: SitePage; image: string; position?: string }[] = [
-  { page: 'about', image: heroImg, position: '25% center' },
-  { page: 'rooms', image: roomImg },
-  { page: 'onsen', image: bathImg },
-  { page: 'cuisine', image: mealImg },
-  { page: 'facilities', image: roomImg, position: '85% center' },
-  { page: 'sightseeing', image: heroImg, position: '10% center' },
+  { page: 'about', image: P.entrance },
+  { page: 'rooms', image: P.onsenroom },
+  { page: 'onsen', image: P.bigbath },
+  { page: 'cuisine', image: P.meal },
+  { page: 'facilities', image: P.lounge },
+  { page: 'sightseeing', image: P.waterfall },
 ]
 
 /**
@@ -36,7 +33,7 @@ export function HomePage({ lang }: { lang: LangCode }) {
       {/* 大きな写真（ゆっくり寄っていく動き）と空室検索 */}
       <section className="relative isolate flex min-h-[calc(100svh-6rem)] flex-col justify-end overflow-hidden">
         <img
-          src={heroImg}
+          src={P.hero}
           alt=""
           width={1536}
           height={864}

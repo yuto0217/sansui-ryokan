@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import { Link, useLocation } from 'react-router'
-import bathImg from '../assets/photos/bath.webp'
+import { photos as P } from '../assets/photos'
 import { formatDate } from '../booking/client'
 import { pick, type News } from '../booking/content'
 import { useNews } from '../booking/useContent'
@@ -75,7 +75,7 @@ export function NewsPage({ lang }: { lang: LangCode }) {
   return (
     <SiteFrame lang={lang} page="news" title={`${t.pages.news.title}｜${t.innName}`} description={t.pages.news.lead}>
       <PageHeader
-        image={bathImg}
+        image={P.privatebath}
         kicker="NEWS"
         title={t.pages.news.title}
         lead={t.pages.news.lead}

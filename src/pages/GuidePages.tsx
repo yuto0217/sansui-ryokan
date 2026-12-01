@@ -4,9 +4,7 @@
  */
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
-import heroImg from '../assets/photos/hero.webp'
-import mealImg from '../assets/photos/meal.webp'
-import roomImg from '../assets/photos/room.webp'
+import { photos as P } from '../assets/photos'
 import { formatYen } from '../booking/client'
 import { pick } from '../booking/content'
 import { roomTypes } from '../booking/rules'
@@ -14,7 +12,7 @@ import { usePlans } from '../booking/useContent'
 import { PageHeader, SiteFrame } from '../components/SiteFrame'
 import { Icon, Reveal } from '../components/ui'
 import { contents, languages, pagePath, type LangCode, type SitePage } from '../i18n'
-import { Block, InfoList } from './parts'
+import { Block, InfoList, PhotoCard } from './parts'
 
 function GuidePage({
   lang,
@@ -55,7 +53,7 @@ export function PlansPage({ lang }: { lang: LangCode }) {
   const roomName = (type: string) => t.rooms.items.find((r) => r.type === type)?.name ?? type
 
   return (
-    <GuidePage lang={lang} page="plans" kicker="PLANS" image={mealImg} position="center 70%">
+    <GuidePage lang={lang} page="plans" kicker="PLANS" image={P.meal} position="center 70%">
       <Block>
         {(plans.error || plans.data?.length === 0) && (
           <p className="text-center text-sm text-muted-foreground">{t.plans.empty}</p>
@@ -114,7 +112,7 @@ export function PlansPage({ lang }: { lang: LangCode }) {
 export function AccessPage({ lang }: { lang: LangCode }) {
   const a = contents[lang].access
   return (
-    <GuidePage lang={lang} page="access" kicker="ACCESS" image={heroImg} position="15% center">
+    <GuidePage lang={lang} page="access" kicker="ACCESS" image={P.entrance}>
       <Block>
         <div className="grid gap-10 md:grid-cols-2 md:gap-14">
           <Reveal>
@@ -181,20 +179,21 @@ function MapPlaceholder({ label }: { label: string }) {
 export function SightseeingPage({ lang }: { lang: LangCode }) {
   const s = contents[lang].sightseeing
   return (
-    <GuidePage lang={lang} page="sightseeing" kicker="SIGHTSEEING" image={heroImg} position="5% center">
+    <GuidePage lang={lang} page="sightseeing" kicker="SIGHTSEEING" image={P.trail}>
       <Block>
         <ul className="grid gap-5 sm:grid-cols-2">
-          {s.spots.map((spot) => (
+          {s.spots.map((spot, i) => (
             <li key={spot.name}>
               <Reveal className="h-full">
-                <article className="h-full rounded-sm border bg-card p-6 shadow-sm">
+                {/* 写真は文章の並び順（遊歩道・滝・朝市・展望台）に合わせる */}
+                <PhotoCard image={[P.trail, P.waterfall, P.market, P.clouds][i % 4]}>
                   <p className="inline-flex items-center gap-1 text-xs font-bold text-gold">
                     <Icon name="mapPin" className="size-3.5" />
                     {spot.distance}
                   </p>
                   <h2 className="mt-2 font-serif text-xl">{spot.name}</h2>
                   <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{spot.text}</p>
-                </article>
+                </PhotoCard>
               </Reveal>
             </li>
           ))}
@@ -221,7 +220,7 @@ export function SightseeingPage({ lang }: { lang: LangCode }) {
 export function GuidePageView({ lang }: { lang: LangCode }) {
   const g = contents[lang].guide
   return (
-    <GuidePage lang={lang} page="guide" kicker="INFORMATION" image={roomImg} position="30% center">
+    <GuidePage lang={lang} page="guide" kicker="INFORMATION" image={P.lobby}>
       <Block kicker="INFORMATION" title={g.info.heading} narrow>
         <InfoList items={g.info.items} />
       </Block>
