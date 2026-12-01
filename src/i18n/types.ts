@@ -48,7 +48,6 @@ export interface Content {
     lead: string
     introHeading: string
     introLead: string
-    points: { value: string; label: string }[]
     /** 各ページへの入口のカードの説明 */
     cards: Partial<Record<SitePage, string>>
   }

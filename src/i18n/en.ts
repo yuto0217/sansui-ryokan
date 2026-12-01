@@ -65,11 +65,6 @@ export const en: Content = {
     introHeading: 'Embraced by a mountain stream and the four seasons',
     introLead:
       'Sansui Inn is a small hot spring ryokan with eight rooms, set beside a mountain stream. Fresh greenery in spring, cool river breezes in summer, autumn leaves and snowy baths in winter — we welcome you with seasonal scenery and attentive hospitality.',
-    points: [
-      { value: '8 rooms', label: 'Personal care of a small inn' },
-      { value: 'Natural spring', label: 'Open-air, indoor and private baths' },
-      { value: 'Local food', label: 'Seasonal kaiseki dinner' },
-    ],
     cards: {
       about: 'Our story, our values and this land',
       rooms: 'Japanese-style rooms and rooms with a private bath',

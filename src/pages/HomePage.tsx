@@ -58,18 +58,10 @@ export function HomePage({ lang }: { lang: LangCode }) {
         <Wave shape="slant" />
       </section>
 
-      {/* 宿の紹介 */}
-      <section className="px-5 py-20 md:py-28">
+      {/* 宿の紹介（下の各ページへの入口と続けて見せるため、下の余白は小さく） */}
+      <section className="px-5 pt-20 pb-4 md:pt-28 md:pb-8">
         <Reveal className="mx-auto max-w-5xl">
           <Heading kicker="WELCOME" title={t.home.introHeading} lead={t.home.introLead} />
-          <ul className="mt-14 grid gap-8 sm:grid-cols-3 sm:gap-4">
-            {t.home.points.map((point) => (
-              <li key={point.value} className="text-center">
-                <p className="font-serif text-2xl font-medium text-primary md:text-3xl">{point.value}</p>
-                <p className="mt-2 text-sm text-muted-foreground">{point.label}</p>
-              </li>
-            ))}
-          </ul>
         </Reveal>
       </section>
 
