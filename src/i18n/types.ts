@@ -43,17 +43,6 @@ export interface Content {
     more: string
     allPages: string
   }
-  /** 空室検索（トップページ） */
-  search: {
-    title: string
-    checkIn: string
-    nights: string
-    guests: string
-    /** {n} が泊数・人数に置き換わる */
-    nightsUnit: string
-    guestsUnit: string
-    submit: string
-  }
   home: {
     title: string[]
     lead: string

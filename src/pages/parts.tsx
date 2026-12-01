@@ -1,8 +1,8 @@
 /** 宿の各ページで共通に使う小さな部品 */
 import type { ReactNode } from 'react'
-import { Heading, Reveal } from '../components/ui'
+import { Contours, Heading, Reveal } from '../components/ui'
 
-/** ページの中のひとまとまり（背景を交互に変えると区切りが分かりやすい） */
+/** ページの中のひとまとまり。tone='tint' は白い背景に薄い曲線の飾りを入れて、区切りを分かりやすくする */
 export function Block({
   kicker,
   title,
@@ -19,7 +19,8 @@ export function Block({
   children: ReactNode
 }) {
   return (
-    <section className={`px-5 py-16 md:py-24 ${tone === 'tint' ? 'bg-secondary' : ''}`}>
+    <section className="relative isolate overflow-hidden px-5 py-16 md:py-24">
+      {tone === 'tint' && <Contours />}
       <div className={`mx-auto ${narrow ? 'max-w-3xl' : 'max-w-6xl'}`}>
         {kicker && title && (
           <Reveal>
@@ -75,7 +76,9 @@ export function MediaRow({
           src={image}
           alt=""
           loading="lazy"
-          className={`aspect-[4/3] w-full rounded-sm object-cover shadow-lg ${reverse ? 'md:order-2' : ''}`}
+          className={`aspect-[4/3] w-full object-cover shadow-lg ${
+            reverse ? 'rounded-[0.25rem_4rem_0.25rem_4rem] md:order-2' : 'rounded-[4rem_0.25rem_4rem_0.25rem]'
+          }`}
           style={{ objectPosition: position }}
         />
         <div>{children}</div>
@@ -87,8 +90,15 @@ export function MediaRow({
 /** 写真が上にあるカード（館内・周辺観光・土地の魅力など） */
 export function PhotoCard({ image, children }: { image: string; children: ReactNode }) {
   return (
-    <article className="flex h-full flex-col overflow-hidden rounded-sm bg-card shadow-sm">
-      <img src={image} alt="" loading="lazy" width={1200} height={800} className="aspect-[3/2] w-full object-cover" />
+    <article className="flex h-full flex-col overflow-hidden rounded-tr-[2.5rem] rounded-bl-[2.5rem] bg-card shadow-md">
+      <img
+        src={image}
+        alt=""
+        loading="lazy"
+        width={1200}
+        height={800}
+        className="cut-slant aspect-[3/2] w-full object-cover"
+      />
       <div className="flex flex-1 flex-col p-6">{children}</div>
     </article>
   )

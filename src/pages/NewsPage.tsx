@@ -5,7 +5,7 @@ import { formatDate } from '../booking/client'
 import { pick, type News } from '../booking/content'
 import { useNews } from '../booking/useContent'
 import { PageHeader, SiteFrame } from '../components/SiteFrame'
-import { Heading, Icon, Reveal } from '../components/ui'
+import { Contours, Heading, Icon, Reveal } from '../components/ui'
 import { contents, languages, pagePath, type LangCode } from '../i18n'
 
 const localeOf = (lang: LangCode) => languages.find((l) => l.code === lang)!.htmlLang
@@ -28,9 +28,9 @@ export function NewsSection({ lang }: { lang: LangCode }) {
               <Reveal className="h-full">
                 <Link
                   to={`${pagePath(lang, 'news')}#news-${item.id}`}
-                  className="group flex h-full flex-col overflow-hidden rounded-sm border bg-card shadow-sm transition hover:shadow-md"
+                  className="group flex h-full flex-col overflow-hidden rounded-tr-[2.5rem] rounded-bl-[2.5rem] border bg-card shadow-sm transition hover:shadow-md"
                 >
-                  <NewsImage item={item} className="aspect-[4/3]" />
+                  <NewsImage item={item} className="cut-slant aspect-[4/3]" />
                   <div className="flex flex-1 flex-col p-5">
                     <time dateTime={item.date} className="text-xs text-muted-foreground">
                       {formatDate(item.date, localeOf(lang), true)}
@@ -50,7 +50,7 @@ export function NewsSection({ lang }: { lang: LangCode }) {
         <div className="mt-10 text-center">
           <Link
             to={pagePath(lang, 'news')}
-            className="inline-flex h-11 items-center gap-2 rounded-sm border bg-card px-6 text-sm transition hover:bg-secondary"
+            className="inline-flex h-11 items-center gap-2 rounded-full border bg-card px-6 text-sm transition hover:bg-secondary"
           >
             {t.news.more}
             <Icon name="arrowRight" className="size-4" />
@@ -81,7 +81,8 @@ export function NewsPage({ lang }: { lang: LangCode }) {
         lead={t.pages.news.lead}
         position="70% center"
       />
-      <section className="bg-secondary px-5 py-14 md:py-20">
+      <section className="relative isolate overflow-hidden px-5 py-14 md:py-20">
+        <Contours />
         <div className="mx-auto max-w-3xl">
           {error && (
             <p role="alert" className="mt-10 rounded-sm border border-danger/40 bg-card p-4 text-sm text-danger">
@@ -97,9 +98,9 @@ export function NewsPage({ lang }: { lang: LangCode }) {
               <article
                 key={item.id}
                 id={`news-${item.id}`}
-                className="scroll-mt-24 overflow-hidden rounded-sm bg-card shadow-sm"
+                className="scroll-mt-24 overflow-hidden rounded-tr-[2.5rem] rounded-bl-[2.5rem] border bg-card shadow-md"
               >
-                <NewsImage item={item} className="aspect-[16/9]" />
+                <NewsImage item={item} className="cut-slant aspect-[16/9]" />
                 <div className="p-6 md:p-8">
                   <time dateTime={item.date} className="text-xs text-muted-foreground">
                     {formatDate(item.date, localeOf(lang), true)}
@@ -117,7 +118,7 @@ export function NewsPage({ lang }: { lang: LangCode }) {
           <div className="mt-12 text-center">
             <Link
               to={pagePath(lang)}
-              className="inline-flex h-11 items-center rounded-sm border bg-card px-6 text-sm transition hover:bg-background"
+              className="inline-flex h-11 items-center rounded-full border bg-card px-6 text-sm transition hover:bg-secondary"
             >
               {t.news.back}
             </Link>

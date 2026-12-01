@@ -50,15 +50,6 @@ export const ko: Content = {
     more: '자세히 보기',
     allPages: '모든 페이지',
   },
-  search: {
-    title: '빈방 검색',
-    checkIn: '체크인',
-    nights: '숙박 일수',
-    guests: '인원',
-    nightsUnit: '{n}박',
-    guestsUnit: '{n}명',
-    submit: '빈방 검색',
-  },
   home: {
     title: ['산속에서,', '조용한 시간을.'],
     lead: '원천 그대로의 노천탕과 계절 가이세키 요리. 객실 8개의 작은 료칸에서 여유롭게 머물러 보세요.',

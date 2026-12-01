@@ -6,7 +6,7 @@
 
 | ページ | URL | ファイル |
 |---|---|---|
-| トップ（大きな写真・空室検索・各ページへの入口・プラン・お知らせ） | `/` | `src/pages/HomePage.tsx` |
+| トップ（大きな写真・各ページへの入口・プラン・お知らせ） | `/` | `src/pages/HomePage.tsx` |
 | 宿について・客室・温泉・お料理・館内と過ごし方 | `/about`・`/rooms`・`/onsen`・`/cuisine`・`/facilities` | `src/pages/StayPages.tsx` |
 | 宿泊プラン・アクセス・周辺観光・ご利用案内（FAQ） | `/plans`・`/access`・`/sightseeing`・`/guide` | `src/pages/GuidePages.tsx` |
 | お知らせ | `/news` | `src/pages/NewsPage.tsx` |
@@ -15,7 +15,7 @@
 - ページの一覧と順番は `src/i18n/types.ts` の `sitePages`、URL は `pagePath()`（`src/i18n/index.ts`）、ルートは `src/main.tsx`
 - 共通の枠は `src/components/SiteFrame.tsx`（見本サイトの表示・ヘッダー・各ページ上の写真つき見出し・ご予約の案内・フッターのサイトマップ・スマホ下部の予約ボタン）
 - 「空室検索・予約」ボタンはどのページにも出す（ヘッダー、スマホは画面下にも固定）
-- トップの空室検索・プランのページからは、予約ページに条件を付けて移動する（`/reserve?checkIn=…&nights=…&guests=…`、`?plan=…`）
+- プランのカード（トップ・宿泊プランのページ）からは、予約ページにプランを選んだ状態で移動する（`/reserve?plan=…`。`?checkIn=…&nights=…&guests=…` も受け付ける）
 - 全ページのメニューは body の直下に出す（ヘッダーの backdrop-blur の中に fixed を置くと、ヘッダーの範囲に閉じ込められるため）
 
 ## 予約の仕組み
@@ -46,7 +46,8 @@
 - 文章は `src/i18n/` の言語ごとのファイル（`ja.ts`・`en.ts`・`zh.ts`・`ko.ts`）にある。項目を足すときは `types.ts` を変えて、4言語すべてに書く
 - 言語を足すときは `src/i18n/index.ts` の `languages` に追加する（URL は `/言語コード`）
 - 写真は `src/assets/photos/`（Figma の画像生成で作った架空の写真21枚、WebP・横幅1200〜1536px）。ページからは `photos`（`src/assets/photos/index.ts`）で使う。足すときは WebP・横幅 1000〜1500px 程度に軽量化し、index.ts に追加する
-- 色は `src/index.css` の `@theme` に OKLCH で定義（山の緑 `primary`、金色 `gold`、生成り `background`、濃い緑 `ink`）
+- 色は `src/index.css` の `@theme` に OKLCH で定義（山の緑 `primary`、金色 `gold`、白 `background`、濃い緑 `ink`）。セクションの背景は基本白にする（`secondary` はボタンを指したときなどの小さな部分だけ）
+- 曲線・斜め線を多めに使う：セクションの境目は `Wave`（波 `wave`・斜め `slant`）、見出しの下は金色の波線 `WaveLine`、白いセクションの飾りは等高線のような `Contours`（すべて `src/components/ui.tsx`）。写真は片側だけ大きく丸めた角（`rounded-[4rem_0.25rem_…]`）、カードの写真は下を斜めに切る（`.cut-slant`）
 - 構成・パッケージのバージョンはサイトクリエイト（MyHomepage リポジトリ）とそろえている。`package-lock.json` のバージョンを不用意に上げない
 - バインディングを変えたら `npm run cf-typegen`
 - 作業の最後に `npm run build` と `npm run lint` が通ることを確認する
