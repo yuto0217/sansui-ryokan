@@ -24,7 +24,7 @@ const localPhotos = [P.river, P.market, P.stars]
 
 /**
  * トップページ：大きな写真で宿の雰囲気を伝える（予約はヘッダー・スマホ下部のボタンから）。
- * 下に、WELCOME（宿のコンセプト・土地の魅力・あゆみを写真中心で）・各ページへの入口・宿泊プラン（管理画面で更新）・お知らせ
+ * 下に、お知らせ・WELCOME（宿のコンセプト・土地の魅力・あゆみを写真中心で）・各ページへの入口・宿泊プラン（管理画面で更新）
  */
 export function HomePage({ lang }: { lang: LangCode }) {
   const t = contents[lang]
@@ -68,6 +68,9 @@ export function HomePage({ lang }: { lang: LangCode }) {
         </div>
         <Wave shape="slant" />
       </section>
+
+      {/* お知らせ（管理画面で更新。1件もなければ出さない）。宿の紹介より先に見せる */}
+      <NewsSection lang={lang} />
 
       {/* WELCOME：宿のコンセプト・土地の魅力・あゆみ（以前の「宿について」のページ）。写真を大きく見せる */}
       <section id="about" className="relative isolate scroll-mt-20 overflow-hidden px-5 pt-20 pb-16 md:pt-28 md:pb-24">
@@ -233,9 +236,6 @@ export function HomePage({ lang }: { lang: LangCode }) {
           </div>
         </div>
       </section>
-
-      {/* お知らせ（管理画面で更新。1件もなければ出さない） */}
-      <NewsSection lang={lang} />
     </SiteFrame>
   )
 }

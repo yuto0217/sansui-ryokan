@@ -6,7 +6,7 @@
 
 | ページ | URL | ファイル |
 |---|---|---|
-| トップ（大きな写真・WELCOME（宿のコンセプト・土地の魅力・あゆみ）・各ページへの入口・プラン・お知らせ） | `/` | `src/pages/HomePage.tsx` |
+| トップ（大きな写真・お知らせ・WELCOME（宿のコンセプト・土地の魅力・あゆみ）・各ページへの入口・プラン） | `/` | `src/pages/HomePage.tsx` |
 | 客室・温泉・お料理・館内と過ごし方 | `/rooms`・`/onsen`・`/cuisine`・`/facilities` | `src/pages/StayPages.tsx` |
 | 宿泊プラン・アクセス・周辺観光・ご利用案内（FAQ） | `/plans`・`/access`・`/sightseeing`・`/guide` | `src/pages/GuidePages.tsx` |
 | お知らせ | `/news` | `src/pages/NewsPage.tsx` |
