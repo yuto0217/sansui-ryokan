@@ -1,31 +1,42 @@
-import { Link } from 'react-router'
+import { useEffect } from 'react'
+import { Link, useLocation } from 'react-router'
 import { photos as P } from '../assets/photos'
 import { formatYen } from '../booking/client'
 import { pick } from '../booking/content'
 import { usePlans } from '../booking/useContent'
 import { SiteFrame } from '../components/SiteFrame'
-import { Contours, Heading, Icon, Reveal, Wave } from '../components/ui'
+import { Contours, Heading, Icon, Reveal, Wave, WaveLine } from '../components/ui'
 import { contents, languages, pagePath, type LangCode, type SitePage } from '../i18n'
 import { NewsSection } from './NewsPage'
 
 /** 各ページへの入口のカード（写真と、写真のどこを見せるか） */
 const cards: { page: SitePage; image: string; position?: string }[] = [
-  { page: 'about', image: P.entrance },
   { page: 'rooms', image: P.onsenroom },
   { page: 'onsen', image: P.bigbath },
   { page: 'cuisine', image: P.meal },
   { page: 'facilities', image: P.lounge },
   { page: 'sightseeing', image: P.waterfall },
+  { page: 'access', image: P.entrance },
 ]
+
+/** WELCOME の「土地の魅力」の写真（文章の並び順：清流・朝市・星空） */
+const localPhotos = [P.river, P.market, P.stars]
 
 /**
  * トップページ：大きな写真で宿の雰囲気を伝える（予約はヘッダー・スマホ下部のボタンから）。
- * 下に、宿の紹介・各ページへの入口・宿泊プラン（管理画面で更新）・お知らせ
+ * 下に、WELCOME（宿のコンセプト・土地の魅力・あゆみを写真中心で）・各ページへの入口・宿泊プラン（管理画面で更新）・お知らせ
  */
 export function HomePage({ lang }: { lang: LangCode }) {
   const t = contents[lang]
+  const a = t.about
   const locale = languages.find((l) => l.code === lang)!.htmlLang
   const plans = usePlans()
+  const { hash } = useLocation()
+
+  // 以前の「宿について」の URL（/about）から来たときは、WELCOME の場所を見せる
+  useEffect(() => {
+    if (hash === '#about') document.getElementById('about')?.scrollIntoView()
+  }, [hash])
 
   return (
     <SiteFrame lang={lang} page="home" title={t.meta.title} description={t.meta.description}>
@@ -58,18 +69,90 @@ export function HomePage({ lang }: { lang: LangCode }) {
         <Wave shape="slant" />
       </section>
 
-      {/* 宿の紹介 */}
-      <section className="px-5 py-20 md:py-28">
-        <Reveal className="mx-auto max-w-5xl">
-          <Heading kicker="WELCOME" title={t.home.introHeading} lead={t.home.introLead} />
-          <ul className="mt-14 grid gap-8 sm:grid-cols-3 sm:gap-4">
-            {t.home.points.map((point) => (
-              <li key={point.value} className="text-center">
-                <p className="font-serif text-2xl font-medium text-primary md:text-3xl">{point.value}</p>
-                <p className="mt-2 text-sm text-muted-foreground">{point.label}</p>
+      {/* WELCOME：宿のコンセプト・土地の魅力・あゆみ（以前の「宿について」のページ）。写真を大きく見せる */}
+      <section id="about" className="relative isolate scroll-mt-20 overflow-hidden px-5 pt-20 pb-16 md:pt-28 md:pb-24">
+        <Contours side="left" />
+        <div className="mx-auto max-w-6xl">
+          <Reveal>
+            <Heading kicker="WELCOME" title={t.home.introHeading} lead={t.home.introLead} />
+          </Reveal>
+
+          {/* コンセプト：大きな写真2枚を重ね、横に短い文章 */}
+          <Reveal className="mt-14 grid items-center gap-12 md:mt-20 md:grid-cols-12 md:gap-10">
+            <div className="relative pb-10 md:col-span-7 md:pb-16">
+              <img
+                src={P.lobby}
+                alt=""
+                loading="lazy"
+                className="aspect-[4/3] w-full rounded-[5rem_0.25rem_5rem_0.25rem] object-cover shadow-xl"
+              />
+              <img
+                src={P.entrance}
+                alt=""
+                loading="lazy"
+                className="absolute right-0 bottom-0 w-2/5 rounded-[0.25rem_2.5rem_0.25rem_2.5rem] border-4 border-background object-cover shadow-xl md:-right-6"
+              />
+            </div>
+            <div className="md:col-span-5">
+              <p className="kicker">CONCEPT</p>
+              <h3 className="mt-3 font-serif text-2xl leading-relaxed md:text-3xl">{a.concept.heading}</h3>
+              <WaveLine className="mt-5" />
+              <div className="mt-6 space-y-5 text-sm leading-loose text-muted-foreground md:text-base">
+                {a.concept.body.map((p) => (
+                  <p key={p}>{p}</p>
+                ))}
+              </div>
+            </div>
+          </Reveal>
+
+          {/* 土地の魅力：縦長の写真に文字を重ねる */}
+          <Reveal className="mt-20 md:mt-28">
+            <p className="kicker text-center">LOCAL</p>
+            <h3 className="mt-3 text-center font-serif text-2xl leading-relaxed md:text-3xl">{a.local.heading}</h3>
+            <p className="mx-auto mt-4 max-w-2xl text-center text-sm leading-loose text-muted-foreground md:text-base">
+              {a.local.lead}
+            </p>
+          </Reveal>
+          <ul className="mt-10 grid gap-5 md:grid-cols-3">
+            {a.local.items.map((item, i) => (
+              <li key={item.title} className={i === 1 ? 'md:translate-y-10' : ''}>
+                <Reveal>
+                  <div
+                    className={`relative aspect-[4/3] overflow-hidden shadow-lg md:aspect-[4/5] ${
+                      i % 2 === 0 ? 'rounded-[3rem_0.25rem_3rem_0.25rem]' : 'rounded-[0.25rem_3rem_0.25rem_3rem]'
+                    }`}
+                  >
+                    <img src={localPhotos[i % 3]} alt="" loading="lazy" className="size-full object-cover" />
+                    <div className="absolute inset-0 bg-linear-to-t from-ink/85 via-ink/15 to-transparent" />
+                    <div className="absolute inset-x-0 bottom-0 p-6 text-ink-foreground">
+                      <h4 className="font-serif text-xl">{item.title}</h4>
+                      <p className="mt-2 text-sm leading-relaxed text-ink-foreground/85">{item.text}</p>
+                    </div>
+                  </div>
+                </Reveal>
               </li>
             ))}
           </ul>
+        </div>
+      </section>
+
+      {/* 宿のあゆみ：写真を背景に、年表を横に並べる */}
+      <section className="relative isolate overflow-hidden px-5 py-28 text-ink-foreground md:py-40">
+        <img src={P.clouds} alt="" loading="lazy" className="absolute inset-0 -z-10 size-full object-cover" />
+        <div className="absolute inset-0 -z-10 bg-ink/75" />
+        <Wave place="top" />
+        <Wave shape="slant" />
+        <Reveal className="mx-auto max-w-6xl">
+          <p className="kicker text-center">HISTORY</p>
+          <h3 className="mt-3 text-center font-serif text-2xl md:text-3xl">{a.history.heading}</h3>
+          <ol className="mt-12 grid gap-8 sm:grid-cols-2 md:grid-cols-4 md:gap-6">
+            {a.history.items.map((item) => (
+              <li key={item.year} className="border-l border-gold/70 pl-5">
+                <p className="font-serif text-2xl text-gold">{item.year}</p>
+                <p className="mt-2 text-sm leading-relaxed text-ink-foreground/90">{item.text}</p>
+              </li>
+            ))}
+          </ol>
         </Reveal>
       </section>
 

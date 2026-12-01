@@ -14,7 +14,6 @@ export const ja: Content = {
   innName: '山翠の宿',
   nav: {
     home: 'トップ',
-    about: '宿について',
     rooms: '客室',
     onsen: '温泉',
     cuisine: 'お料理',
@@ -26,10 +25,6 @@ export const ja: Content = {
     news: 'お知らせ',
   },
   pages: {
-    about: {
-      title: '宿について',
-      lead: '渓流のほとりで七十年あまり。山と湯と食で、季節のうつろいを感じていただく宿です。',
-    },
     rooms: { title: '客室', lead: '全8室。すべてのお部屋から、山と渓流の景色をお楽しみいただけます。' },
     onsen: { title: '温泉', lead: '敷地内から湧く源泉を、加水・加温せずにそのまま注いでいます。' },
     cuisine: { title: 'お料理', lead: '山の幸・川の幸を、季節ごとの献立で。' },
@@ -62,18 +57,13 @@ export const ja: Content = {
     introHeading: '川のせせらぎと、四季の山に抱かれて',
     introLead:
       '山翠の宿は、渓流沿いに建つ全8室の小さな温泉旅館です。春の新緑、夏の川風、秋の紅葉、冬の雪見風呂。季節ごとに表情を変える山の景色と、ていねいなおもてなしでお迎えします。',
-    points: [
-      { value: '全8室', label: '小さな宿ならではのおもてなし' },
-      { value: '源泉かけ流し', label: '露天風呂・内湯・貸切風呂' },
-      { value: '地元の食材', label: '季節の会席料理' },
-    ],
     cards: {
-      about: '宿のこだわりと歩み、この土地の魅力',
       rooms: '山側の和室と、露天風呂付きの和洋室',
       onsen: '大浴場・貸切風呂・客室の露天風呂',
       cuisine: '季節の会席と、炊きたてご飯の朝食',
       facilities: 'ラウンジ・売店・里山の体験',
       sightseeing: '渓谷の散策や朝市、おすすめのめぐり方',
+      access: '電車・お車での行き方と、駅からの送迎',
     },
   },
   about: {

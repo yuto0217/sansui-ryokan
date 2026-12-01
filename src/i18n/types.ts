@@ -7,7 +7,6 @@ import type { RoomType } from '../booking/rules'
 
 /** 宿のサイトのページ（トップと予約ページ以外）。並び順がメニューの順 */
 export const sitePages = [
-  'about',
   'rooms',
   'onsen',
   'cuisine',
@@ -48,10 +47,10 @@ export interface Content {
     lead: string
     introHeading: string
     introLead: string
-    points: { value: string; label: string }[]
     /** 各ページへの入口のカードの説明 */
     cards: Partial<Record<SitePage, string>>
   }
+  /** トップページの WELCOME（宿のコンセプト・あゆみ・土地の魅力） */
   about: {
     concept: { heading: string; body: string[] }
     history: { heading: string; items: { year: string; text: string }[] }

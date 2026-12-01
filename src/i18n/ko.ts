@@ -14,7 +14,6 @@ export const ko: Content = {
   innName: '산스이 료칸',
   nav: {
     home: '홈',
-    about: '료칸 소개',
     rooms: '객실',
     onsen: '온천',
     cuisine: '요리',
@@ -26,7 +25,6 @@ export const ko: Content = {
     news: '공지사항',
   },
   pages: {
-    about: { title: '료칸 소개', lead: '계곡 옆에서 70여 년. 산과 온천과 음식으로 계절의 변화를 느끼는 료칸입니다.' },
     rooms: { title: '객실', lead: '객실 8개. 모든 객실에서 산과 계곡의 풍경을 즐기실 수 있습니다.' },
     onsen: { title: '온천', lead: '료칸 부지에서 솟아나는 원천을 물을 섞거나 데우지 않고 그대로 흘려보냅니다.' },
     cuisine: { title: '요리', lead: '산과 강에서 나는 식재료로, 계절마다 바뀌는 메뉴를 준비합니다.' },
@@ -56,18 +54,13 @@ export const ko: Content = {
     introHeading: '계곡의 물소리와 사계절의 산에 안겨',
     introLead:
       '산스이 료칸은 계곡을 따라 자리한 객실 8개의 작은 온천 료칸입니다. 봄의 신록, 여름의 강바람, 가을의 단풍, 겨울의 설경 온천. 계절마다 모습을 바꾸는 산의 풍경과 정성 어린 대접으로 맞이합니다.',
-    points: [
-      { value: '객실 8개', label: '작은 료칸만의 세심한 대접' },
-      { value: '원천 그대로', label: '노천탕・실내탕・전세탕' },
-      { value: '지역 식재료', label: '계절 가이세키 요리' },
-    ],
     cards: {
-      about: '료칸의 고집과 역사, 이 땅의 매력',
       rooms: '산 전망 화실과 노천탕 딸린 화양실',
       onsen: '대욕장・전세탕・객실 노천탕',
       cuisine: '계절 가이세키와 갓 지은 밥의 아침 식사',
       facilities: '라운지・매점・산골 체험',
       sightseeing: '계곡 산책, 아침 시장, 추천 코스',
+      access: '전철·자동차로 오시는 길과 역 송영',
     },
   },
   about: {

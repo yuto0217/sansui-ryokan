@@ -6,8 +6,8 @@
 
 | ページ | URL | ファイル |
 |---|---|---|
-| トップ（大きな写真・各ページへの入口・プラン・お知らせ） | `/` | `src/pages/HomePage.tsx` |
-| 宿について・客室・温泉・お料理・館内と過ごし方 | `/about`・`/rooms`・`/onsen`・`/cuisine`・`/facilities` | `src/pages/StayPages.tsx` |
+| トップ（大きな写真・WELCOME（宿のコンセプト・土地の魅力・あゆみ）・各ページへの入口・プラン・お知らせ） | `/` | `src/pages/HomePage.tsx` |
+| 客室・温泉・お料理・館内と過ごし方 | `/rooms`・`/onsen`・`/cuisine`・`/facilities` | `src/pages/StayPages.tsx` |
 | 宿泊プラン・アクセス・周辺観光・ご利用案内（FAQ） | `/plans`・`/access`・`/sightseeing`・`/guide` | `src/pages/GuidePages.tsx` |
 | お知らせ | `/news` | `src/pages/NewsPage.tsx` |
 | 予約 | `/reserve` | `src/ReservePage.tsx` |
@@ -16,6 +16,7 @@
 - 共通の枠は `src/components/SiteFrame.tsx`（見本サイトの表示・ヘッダー・各ページ上の写真つき見出し・ご予約の案内・フッターのサイトマップ・スマホ下部の予約ボタン）
 - 「空室検索・予約」ボタンはどのページにも出す（ヘッダー、スマホは画面下にも固定）
 - プランのカード（トップ・宿泊プランのページ）からは、予約ページにプランを選んだ状態で移動する（`/reserve?plan=…`。`?checkIn=…&nights=…&guests=…` も受け付ける）
+- 「宿について」のページはトップの WELCOME（`#about`）にまとめた。写真を大きく見せる作り。以前の URL（`/about`・`/en/about` など）はトップのその場所へ移動する（`src/main.tsx`）
 - 全ページのメニューは body の直下に出す（ヘッダーの backdrop-blur の中に fixed を置くと、ヘッダーの範囲に閉じ込められるため）
 
 ## 予約の仕組み
