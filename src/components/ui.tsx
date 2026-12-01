@@ -33,18 +33,21 @@ export function Heading({
   lead,
   align = 'center',
   tone = 'light',
+  as: Tag = 'h2',
 }: {
   kicker: string
   title: string
   lead?: string
   align?: 'center' | 'left'
   tone?: 'light' | 'dark'
+  /** ページの一番上の見出しのときは h1 */
+  as?: 'h1' | 'h2'
 }) {
   const center = align === 'center'
   return (
     <div className={center ? 'text-center' : ''}>
       <p className="kicker">{kicker}</p>
-      <h2 className="mt-3 font-serif text-2xl leading-relaxed font-medium md:text-3xl">{title}</h2>
+      <Tag className="mt-3 font-serif text-2xl leading-relaxed font-medium md:text-3xl">{title}</Tag>
       <span aria-hidden="true" className={`mt-5 block h-px w-12 bg-gold ${center ? 'mx-auto' : ''}`} />
       {lead && (
         <p
@@ -60,6 +63,32 @@ export function Heading({
 }
 
 const iconPaths = {
+  calendar: (
+    <>
+      <rect x="3" y="4" width="18" height="18" rx="2" />
+      <path d="M16 2v4M8 2v4M3 10h18" />
+    </>
+  ),
+  clock: (
+    <>
+      <circle cx="12" cy="12" r="10" />
+      <path d="M12 6v6l4 2" />
+    </>
+  ),
+  users: (
+    <>
+      <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+      <circle cx="9" cy="7" r="4" />
+      <path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8" />
+    </>
+  ),
+  moon: <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z" />,
+  search: (
+    <>
+      <circle cx="11" cy="11" r="8" />
+      <path d="m21 21-4.3-4.3" />
+    </>
+  ),
   globe: (
     <>
       <circle cx="12" cy="12" r="10" />

@@ -1,77 +1,139 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link } from 'react-router'
-import { languages, pagePath, type LangCode, type PageKind } from '../i18n'
+import { createPortal } from 'react-dom'
+import { Link, NavLink } from 'react-router'
+import { languages, pagePath, sitePages, type LangCode, type PageKind, type SitePage } from '../i18n'
 import type { Content } from '../i18n/types'
 import { Icon } from './ui'
 
-const sectionIds = ['about', 'rooms', 'onsen', 'cuisine', 'access'] as const
+/** 広い画面のヘッダーにいつも出すページ（ほかは「メニュー」の中） */
+const mainPages: SitePage[] = ['rooms', 'onsen', 'cuisine', 'plans', 'access', 'news']
 
+/**
+ * ヘッダー：宿の名前・主なページ・言語・「空室検索・予約」ボタン・すべてのページのメニュー。
+ * 予約ボタンはどのページにも出す（スマホでは画面下の固定ボタン＝ReserveBar も出す）
+ */
 export function Header({ lang, t, page }: { lang: LangCode; t: Content; page: PageKind }) {
   const [menuOpen, setMenuOpen] = useState(false)
   const close = () => setMenuOpen(false)
-  const home = pagePath(lang)
-  // トップページでは同じページ内の移動（#rooms）、予約ページからはトップページの該当箇所へ
-  const sectionHref = (id: string) => (page === 'home' ? `#${id}` : `${home}#${id}`)
+
+  // メニューを開いている間は Esc で閉じ、後ろのページが動かないようにする
+  useEffect(() => {
+    if (!menuOpen) return
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setMenuOpen(false)
+    document.addEventListener('keydown', onKey)
+    document.body.style.overflow = 'hidden'
+    return () => {
+      document.removeEventListener('keydown', onKey)
+      document.body.style.overflow = ''
+    }
+  }, [menuOpen])
+
+  const navClass = ({ isActive }: { isActive: boolean }) =>
+    `py-2 transition-colors hover:text-primary ${isActive ? 'font-bold text-primary' : ''}`
 
   return (
     <header className="sticky top-0 z-40 border-b bg-background/90 backdrop-blur">
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-5 md:h-20 md:px-10">
-        <Link to={home} className="flex items-baseline gap-2" onClick={close}>
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 md:h-20 md:px-8">
+        <Link to={pagePath(lang)} className="flex shrink-0 items-baseline gap-2" onClick={close}>
           <span className="font-serif text-lg font-bold tracking-[0.15em] md:text-xl">{t.innName}</span>
           <span className="hidden text-[10px] tracking-[0.35em] text-muted-foreground sm:inline">SANSUI</span>
         </Link>
 
-        <nav aria-label={t.ui.menu} className="hidden items-center gap-6 text-sm lg:flex">
-          {sectionIds.map((id) => (
-            <a key={id} href={sectionHref(id)} className="py-2 transition-colors hover:text-primary">
-              {t.nav[id]}
-            </a>
+        <nav aria-label={t.ui.menu} className="hidden items-center gap-5 text-sm xl:flex">
+          {mainPages.map((p) => (
+            <NavLink key={p} to={pagePath(lang, p)} className={navClass}>
+              {t.nav[p]}
+            </NavLink>
           ))}
-          <Link to={pagePath(lang, 'news')} className="py-2 transition-colors hover:text-primary">
-            {t.nav.news}
-          </Link>
         </nav>
 
         <div className="flex items-center gap-2">
           <LanguageSwitcher lang={lang} page={page} label={t.ui.language} />
           <Link
             to={pagePath(lang, 'reserve')}
-            className="hidden h-10 items-center rounded-sm bg-primary px-5 text-sm font-medium text-primary-foreground transition hover:brightness-110 sm:inline-flex"
+            className="hidden h-10 items-center gap-1.5 rounded-sm bg-primary px-4 text-sm font-medium text-primary-foreground transition hover:brightness-110 md:inline-flex"
           >
-            {t.nav.reserve}
+            <Icon name="calendar" className="size-4" />
+            {t.ui.reserveCta}
           </Link>
           <button
             type="button"
-            className="inline-flex size-10 items-center justify-center rounded-sm hover:bg-secondary lg:hidden"
+            className="inline-flex h-10 items-center gap-1.5 rounded-sm px-2 text-sm hover:bg-secondary"
             aria-label={menuOpen ? t.ui.menuClose : t.ui.menuOpen}
             aria-expanded={menuOpen}
-            aria-controls="mobile-menu"
+            aria-controls="site-menu"
             onClick={() => setMenuOpen((v) => !v)}
           >
             <Icon name={menuOpen ? 'close' : 'menu'} />
+            <span className="hidden sm:inline">{t.ui.menu}</span>
           </button>
         </div>
       </div>
 
-      {menuOpen && (
-        <nav
-          id="mobile-menu"
-          aria-label={t.ui.menu}
-          className="absolute inset-x-0 top-full grid border-b bg-background px-5 py-2 lg:hidden"
-        >
-          {sectionIds.map((id) => (
-            <a key={id} href={sectionHref(id)} onClick={close} className="border-b py-4 text-sm">
-              {t.nav[id]}
-            </a>
-          ))}
-          <Link to={pagePath(lang, 'news')} onClick={close} className="border-b py-4 text-sm">
-            {t.nav.news}
-          </Link>
-          <Link to={pagePath(lang, 'reserve')} onClick={close} className="py-4 text-sm font-bold text-primary">
-            {t.nav.reserve}
-          </Link>
-        </nav>
-      )}
+      {/*
+        すべてのページのメニュー（画面全体）。ヘッダーは backdrop-blur のため、中に fixed の要素を置くと
+        ヘッダーの範囲に閉じ込められてしまう。そこで body の直下に出す（createPortal）
+      */}
+      {menuOpen &&
+        createPortal(
+          <div
+            id="site-menu"
+            role="dialog"
+            aria-modal="true"
+            aria-label={t.ui.allPages}
+            className="fixed inset-0 z-50 overflow-y-auto bg-background"
+          >
+            <div className="sticky top-0 border-b bg-background">
+              <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 md:h-20 md:px-8">
+                <Link
+                  to={pagePath(lang)}
+                  onClick={close}
+                  className="font-serif text-lg font-bold tracking-[0.15em] md:text-xl"
+                >
+                  {t.innName}
+                </Link>
+                <button
+                  type="button"
+                  autoFocus
+                  onClick={close}
+                  aria-label={t.ui.menuClose}
+                  className="inline-flex h-10 items-center gap-1.5 rounded-sm px-2 text-sm hover:bg-secondary"
+                >
+                  <Icon name="close" />
+                  <span className="hidden sm:inline">{t.ui.menu}</span>
+                </button>
+              </div>
+            </div>
+            <nav aria-label={t.ui.allPages} className="mx-auto max-w-5xl px-5 py-8 md:py-12">
+              <ul className="grid gap-x-8 sm:grid-cols-2 lg:grid-cols-3">
+                {(['home', ...sitePages] as const).map((p) => (
+                  <li key={p}>
+                    <NavLink
+                      to={pagePath(lang, p)}
+                      end
+                      onClick={close}
+                      className={({ isActive }) =>
+                        `flex items-center justify-between border-b py-4 font-serif text-lg ${isActive ? 'text-primary' : ''}`
+                      }
+                    >
+                      {t.nav[p]}
+                      <Icon name="arrowRight" className="size-4 text-gold" />
+                    </NavLink>
+                  </li>
+                ))}
+              </ul>
+              <Link
+                to={pagePath(lang, 'reserve')}
+                onClick={close}
+                className="mt-8 flex h-14 items-center justify-center gap-2 rounded-sm bg-primary text-base font-bold text-primary-foreground"
+              >
+                <Icon name="calendar" className="size-5" />
+                {t.ui.reserveCta}
+              </Link>
+            </nav>
+          </div>,
+          document.body,
+        )}
     </header>
   )
 }

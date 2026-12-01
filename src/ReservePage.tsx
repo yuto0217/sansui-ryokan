@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react'
-import { Link } from 'react-router'
+import { Link, useSearchParams } from 'react-router'
 import { Calendar } from './booking/Calendar'
 import {
   fetchAvailability,
@@ -18,6 +18,7 @@ import {
   arrivalTimes,
   bookableRange,
   diffDays,
+  isDateString,
   maxNights,
   nightsOf,
   roomTypes,
@@ -42,15 +43,37 @@ export function ReservePage({ lang }: { lang: LangCode }) {
   const minMonth = first.slice(0, 7)
   const maxMonth = addMonths(last.slice(0, 7), 1)
 
+  // トップページの空室検索・プランのページから来たときの条件（?checkIn=…&nights=…&guests=…&plan=…）
+  const [params] = useSearchParams()
+  const initial = useMemo(() => {
+    const checkIn = params.get('checkIn')
+    const nights = Number(params.get('nights'))
+    const guests = Number(params.get('guests'))
+    const validCheckIn = isDateString(checkIn) && checkIn >= first && checkIn <= last ? checkIn : null
+    const validNights = Number.isInteger(nights) && nights >= 1 && nights <= maxNights ? nights : 1
+    return {
+      plan: params.get('plan'),
+      guests: Number.isInteger(guests) && guests >= 1 ? guests : 2,
+      checkIn: validCheckIn,
+      checkOut: validCheckIn ? addDays(validCheckIn, validNights) : null,
+    }
+    // 最初に開いたときの条件だけを使う
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
   const [step, setStep] = useState<Step>(1)
-  // プランは宿の方が管理画面で決めたもの。選ぶまでは最初のプラン
+  // プランは宿の方が管理画面で決めたもの。指定がなければ、人数が泊まれる最初のプラン
   const planList = usePlans()
-  const [planId, setPlanId] = useState<string | null>(null)
-  const plan = planList.data?.find((p) => p.id === planId) ?? planList.data?.[0] ?? null
-  const [guests, setGuests] = useState(2)
-  const [month, setMonth] = useState(minMonth)
-  const [checkIn, setCheckIn] = useState<string | null>(null)
-  const [checkOut, setCheckOut] = useState<string | null>(null)
+  const [planId, setPlanId] = useState<string | null>(initial.plan)
+  const [guestsInput, setGuests] = useState(initial.guests)
+  const plan =
+    planList.data?.find((p) => p.id === planId) ??
+    planList.data?.find((p) => roomTypes[p.room].maxGuests >= guestsInput) ??
+    planList.data?.[0] ??
+    null
+  const [month, setMonth] = useState(initial.checkIn ? initial.checkIn.slice(0, 7) : minMonth)
+  const [checkIn, setCheckIn] = useState<string | null>(initial.checkIn)
+  const [checkOut, setCheckOut] = useState<string | null>(initial.checkOut)
   const [days, setDays] = useState<Record<string, DayAvailability>>({})
   const [loadError, setLoadError] = useState(false)
   const [guest, setGuest] = useState(emptyGuest)
@@ -60,6 +83,8 @@ export function ReservePage({ lang }: { lang: LangCode }) {
 
   const room = plan?.room ?? 'mountain'
   const roomRule = roomTypes[room]
+  // 人数は、選んだプランの部屋の定員の範囲に収める
+  const guests = Math.min(Math.max(guestsInput, roomRule.minGuests), roomRule.maxGuests)
 
   // 表示している2か月分（＋チェックアウト用に少し先まで）の空室を読み込む
   const loadAvailability = useCallback(async () => {
@@ -117,6 +142,9 @@ export function ReservePage({ lang }: { lang: LangCode }) {
   }
 
   const nights = checkIn && checkOut ? diffDays(checkIn, checkOut) : 0
+  // 空室検索から来た日程が埋まっていることもあるので、泊まる夜がすべて空いているか確かめる
+  const loaded = Object.keys(days).length > 0
+  const datesAvailable = checkIn !== null && checkOut !== null && nightsOf(checkIn, checkOut).every(nightAvailable)
   const total = nights && plan ? totalPrice(plan.price, guests, nights) : 0
   const planName = plan ? pick(plan.name, lang) : b.notSelected
 
@@ -184,7 +212,7 @@ export function ReservePage({ lang }: { lang: LangCode }) {
     <SiteFrame lang={lang} page="reserve" title={`${b.title}｜${t.innName}`} description={b.lead}>
       <section id="booking-top" className="scroll-mt-24 bg-secondary px-5 py-14 md:py-20">
         <div className="mx-auto max-w-6xl">
-          <Heading kicker="RESERVATION" title={b.title} lead={b.lead} />
+          <Heading as="h1" kicker="RESERVATION" title={b.title} lead={b.lead} />
           <p className="mx-auto mt-6 max-w-2xl rounded-sm border border-gold/60 bg-card px-4 py-3 text-center text-xs leading-relaxed text-muted-foreground">
             {b.demoNote}
           </p>
@@ -286,9 +314,17 @@ export function ReservePage({ lang }: { lang: LangCode }) {
                   <aside className="h-fit rounded-sm bg-card p-5 shadow-sm md:p-6 lg:sticky lg:top-28">
                     {summary}
                     {totalBox}
+                    {loaded && checkIn && checkOut && !datesAvailable && (
+                      <p
+                        role="alert"
+                        className="mt-5 rounded-sm border border-danger/40 p-3 text-xs leading-relaxed text-danger"
+                      >
+                        {b.unavailable}
+                      </p>
+                    )}
                     <button
                       type="button"
-                      disabled={!checkIn || !checkOut || !plan}
+                      disabled={!datesAvailable || !plan}
                       onClick={() => goStep(2)}
                       className={primaryButton}
                     >

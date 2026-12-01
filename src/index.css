@@ -98,9 +98,27 @@
   transform: none;
 }
 
+/* トップページの大きな写真を、ゆっくり寄っていく動きで見せる（動画の代わり） */
+.slow-zoom {
+  animation: slow-zoom 24s ease-in-out infinite alternate;
+}
+
+@keyframes slow-zoom {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.1);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+
+  .slow-zoom {
+    animation: none;
   }
 
   .reveal {
