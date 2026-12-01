@@ -14,7 +14,6 @@ export const en: Content = {
   innName: 'Sansui Inn',
   nav: {
     home: 'Home',
-    about: 'About',
     rooms: 'Rooms',
     onsen: 'Hot Spring',
     cuisine: 'Dining',
@@ -26,10 +25,6 @@ export const en: Content = {
     news: 'News',
   },
   pages: {
-    about: {
-      title: 'About the Inn',
-      lead: 'For more than seventy years by the mountain stream — an inn where you can feel the seasons through the mountains, the baths and the food.',
-    },
     rooms: { title: 'Rooms', lead: 'Eight rooms, each with a view of the mountains and the stream.' },
     onsen: {
       title: 'Hot Spring',
@@ -66,12 +61,12 @@ export const en: Content = {
     introLead:
       'Sansui Inn is a small hot spring ryokan with eight rooms, set beside a mountain stream. Fresh greenery in spring, cool river breezes in summer, autumn leaves and snowy baths in winter — we welcome you with seasonal scenery and attentive hospitality.',
     cards: {
-      about: 'Our story, our values and this land',
       rooms: 'Japanese-style rooms and rooms with a private bath',
       onsen: 'Large bath, private bath and in-room baths',
       cuisine: 'Seasonal kaiseki and a freshly cooked breakfast',
       facilities: 'Lounge, shop and countryside experiences',
       sightseeing: 'Valley walks, the morning market and model routes',
+      access: 'Getting here by train or car, and our station shuttle',
     },
   },
   about: {

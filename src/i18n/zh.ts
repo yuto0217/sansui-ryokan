@@ -13,7 +13,6 @@ export const zh: Content = {
   innName: '山翠之宿',
   nav: {
     home: '首页',
-    about: '旅馆介绍',
     rooms: '客房',
     onsen: '温泉',
     cuisine: '餐饮',
@@ -25,7 +24,6 @@ export const zh: Content = {
     news: '最新消息',
   },
   pages: {
-    about: { title: '旅馆介绍', lead: '在溪流旁经营七十余年。通过山景、温泉与美食，感受四季的变化。' },
     rooms: { title: '客房', lead: '共8间客房，每间都能欣赏到群山与溪流的景色。' },
     onsen: { title: '温泉', lead: '从旅馆内涌出的源泉不加水、不加热，直接注入浴池。' },
     cuisine: { title: '餐饮', lead: '以当地的山珍河鲜，制作随季节变化的菜单。' },
@@ -53,12 +51,12 @@ export const zh: Content = {
     introLead:
       '山翠之宿是一家坐落在溪流旁、仅有8间客房的小型温泉旅馆。春天的新绿、夏天的河风、秋天的红叶、冬天的雪景温泉——我们以随季节变化的山景和用心的款待迎接您的到来。',
     cards: {
-      about: '旅馆的坚持、历史与当地魅力',
       rooms: '山景和室与带露天温泉的和洋式客房',
       onsen: '大浴场・包租浴池・客房露天温泉',
       cuisine: '时令会席料理与现煮米饭的早餐',
       facilities: '休息室・小卖部・山村体验',
       sightseeing: '溪谷散步、早市与推荐路线',
+      access: '电车与自驾的交通方式，以及车站接送',
     },
   },
   about: {

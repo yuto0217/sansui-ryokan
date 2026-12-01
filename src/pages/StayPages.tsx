@@ -1,5 +1,5 @@
 /**
- * 宿の中身を紹介するページ：宿について・客室・温泉・お料理・館内と過ごし方
+ * 宿の中身を紹介するページ：客室・温泉・お料理・館内と過ごし方（宿のコンセプトなどはトップの WELCOME）
  * 文章は src/i18n/ の各言語のファイル。写真は AI で生成した架空の宿のイメージ
  */
 import type { ReactNode } from 'react'
@@ -8,7 +8,7 @@ import { fill, formatYen } from '../booking/client'
 import type { RoomType } from '../booking/rules'
 import { usePlans } from '../booking/useContent'
 import { PageHeader, SiteFrame } from '../components/SiteFrame'
-import { Icon, Reveal, Wave, WaveLine } from '../components/ui'
+import { Icon, Reveal, Wave } from '../components/ui'
 import { contents, languages, type LangCode, type SitePage } from '../i18n'
 import { Block, MediaRow, PhotoCard } from './parts'
 
@@ -40,55 +40,6 @@ function StayPage({
       />
       {children}
     </SiteFrame>
-  )
-}
-
-/* ---------- 宿について ---------- */
-
-export function AboutPage({ lang }: { lang: LangCode }) {
-  const t = contents[lang]
-  const a = t.about
-  return (
-    <StayPage lang={lang} page="about" kicker="ABOUT" image={P.entrance}>
-      <Block>
-        <MediaRow image={P.lobby}>
-          <p className="kicker">CONCEPT</p>
-          <h2 className="mt-3 font-serif text-2xl leading-relaxed md:text-3xl">{a.concept.heading}</h2>
-          <WaveLine className="mt-5" />
-          <div className="mt-6 space-y-5 text-sm leading-loose md:text-base">
-            {a.concept.body.map((p) => (
-              <p key={p}>{p}</p>
-            ))}
-          </div>
-        </MediaRow>
-      </Block>
-
-      <Block kicker="HISTORY" title={a.history.heading} tone="tint" narrow>
-        <ol className="relative space-y-8 border-l border-gold/60 pl-6">
-          {a.history.items.map((item) => (
-            <li key={item.year} className="relative">
-              <span aria-hidden="true" className="absolute top-2 -left-[29px] size-2.5 rounded-full bg-gold" />
-              <p className="font-serif text-lg text-primary">{item.year}</p>
-              <p className="mt-1 text-sm leading-relaxed md:text-base">{item.text}</p>
-            </li>
-          ))}
-        </ol>
-      </Block>
-
-      <Block kicker="LOCAL" title={a.local.heading} lead={a.local.lead}>
-        <ul className="grid gap-5 md:grid-cols-3">
-          {a.local.items.map((item, i) => (
-            <li key={item.title}>
-              {/* 写真は文章の並び順（清流・朝市・星空）に合わせる */}
-              <PhotoCard image={[P.river, P.market, P.stars][i % 3]}>
-                <h3 className="font-serif text-lg">{item.title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{item.text}</p>
-              </PhotoCard>
-            </li>
-          ))}
-        </ul>
-      </Block>
-    </StayPage>
   )
 }
 
